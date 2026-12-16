@@ -1,0 +1,21 @@
+config_version=5
+
+[application]
+config/name="Projeto XY"
+run/main_scene="res://scenes/universes.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+config/version="0.14.3"
+run/max_fps=0
+
+[display]
+window/size/viewport_width=1152
+window/size/viewport_height=768
+window/vsync/vsync_mode=0
+
+[physics]
+common/physics_ticks_per_second=60
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.053, 0.076, 0.079, 1)

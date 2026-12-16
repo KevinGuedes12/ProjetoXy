@@ -1,0 +1,4 @@
+name,repetition_index,iterations,real_time,time_unit,biomes_ms,air_ms,soil_ms,climate_ms,thermal_ms,water_ms
+Integrated,0,6,76.8156833340375,ms,20.1411,0.7453,5.1564,4.682,0.3755,63.7956
+Integrated,1,6,77.94090000000627,ms,20.5332,0.8432,5.8815,4.9364,0.4363,70.4911
+Integrated,2,6,81.72094999948361,ms,20.4332,0.7664,5.7079,4.9557,0.3904,68.6605
