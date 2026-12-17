@@ -3,6 +3,8 @@ extends Node2D
 signal menu_requested(settings: bool)
 const Dock = preload("res://scripts/world_dock.gd")
 var dock := Dock.new()
+var cells := preload("res://scripts/cell_lab.gd").new()
+var bio := preload("res://scripts/bio_lab.gd").new()
 
 const TerrainView = preload("res://rendering/terrain_view.gd")
 const SolarLab = preload("res://scripts/solar_lab.gd")
@@ -22,7 +24,24 @@ const MODES := ["Mapa natural", "Altitude", "Inclinação", "Continentalidade", 
 	"Clima · temperatura", "Clima · chuva acumulada", "Clima · umidade", "Tempo · circulação",
 	"Tempo · nuvens", "Clima · aridez", "Tempo · saldo radiativo",
 	"Solo · textura", "Solo · umidade volumétrica", "Solo · fertilidade potencial", "Solo · nutrientes",
-	"Solo · pH", "Solo · permeabilidade", "Solo · poros ocupados", "Solo · erosão", "Biomas potenciais","Habitabilidade · física","Habitabilidade · solo"]
+	"Solo · pH", "Solo · permeabilidade", "Solo · poros ocupados", "Solo · erosão", "Biomas potenciais","Habitabilidade · física","Habitabilidade · solo",
+	"Subsolo · água subterrânea",
+	"Subsolo · saturação",
+	"Solo · infiltração acumulada",
+	"Rocha · intemperismo",
+	"Solo · alcalinidade",
+	"Disponibilidade · Carbono",
+	"Disponibilidade · Hidrogênio",
+	"Disponibilidade · Oxigênio",
+	"Disponibilidade · Nitrogênio",
+	"Disponibilidade · Fósforo",
+	"Disponibilidade · Enxofre",
+	"Disponibilidade · Potássio",
+	"Disponibilidade · Cálcio",
+	"Disponibilidade · Magnésio",
+	"Disponibilidade · Ferro",
+	"Carbono inorgânico dissolvido",
+	"Solo · tamponamento"]
 const LEGENDS := [
 	"Azul · água   |   Verde · cobertura potencial",
 	"Azul · abaixo do mar   |   Claro · mais alto",
@@ -64,7 +83,24 @@ const LEGENDS := [
 	"Permeabilidade de 10⁻²⁰ a 10⁻⁸ m²", "Saturação de 0 a 100%", "Remoção acumulada · até 10.000 kg (log)",
 	"Bioma potencial · clique para inspecionar",
 	"Verde · compatível   Coral · incompatível   Cinza · faltam dados",
-	"Verde · compatível   Coral · incompatível   Cinza · faltam dados"
+	"Verde · compatível   Coral · incompatível   Cinza · faltam dados",
+	"Reservas profundas · 0 a 1.000 kg/m² (log) · cinza sem camada",
+	"Poros profundos ocupados · 0 a 100% · cinza sem camada",
+	"Entrada acumulada · 0 a 1.000 kg/m² (log)",
+	"Minerais acessórios alterados · 0 a 10 g/m² (log)",
+	"Alcalinidade · −1 a 1 meq/kg · cinza sem pH",
+	"C potencial · 0 a 1 mol/m² (log)",
+	"H potencial · 0 a 100.000 mol/m² (log)",
+	"O potencial · 0 a 100.000 mol/m² (log)",
+	"N potencial · 0 a 10 µmol/m² (log)",
+	"P potencial · 0 a 10 µmol/m² (log)",
+	"S potencial · 0 a 10 µmol/m² (log)",
+	"K potencial · 0 a 10 µmol/m² (log)",
+	"Ca potencial · 0 a 10 µmol/m² (log)",
+	"Mg potencial · 0 a 10 µmol/m² (log)",
+	"Fe potencial · 0 a 10 µmol/m² (log)",
+	"Carbono inorgânico nos poros · 0 a 1.000 µmol/kg",
+	"Capacidade tampão · 0 a 1.000 µmol/(kg·pH)"
 ]
 const STAGES := ["Macrogeografia", "Elevação", "Inclinação", "Hidrografia",
 	"Geologia", "Superfície", "Ambiente preliminar", "Estatísticas",
@@ -143,6 +179,10 @@ func _ready() -> void:
 	_selector.item_selected.connect(_change_mode)
 	$HUD.add_child(dock)
 	dock.setup(self)
+	$HUD.add_child(bio)
+	bio.setup(self)
+	$HUD.add_child(cells)
+	cells.setup(self)
 	_change_mode(0)
 	if managed_mode:
 		_seed_input.get_parent().hide()
@@ -205,6 +245,9 @@ func _publish_world() -> void:
 		]
 	)
 	_terrain.set_world(_world, _info)
+	bio.hide()
+	cells.reset_world()
+	if dock.current in ["bio","cells"]: dock.mark("")
 	_lab.set_world(_world, float(_info.metres_per_cell))
 	%LabButton.disabled = false
 	reset_camera()
@@ -333,7 +376,7 @@ func _notification(what: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if dock.turbo_on or _info.is_empty() or not navigation_enabled or not event is InputEventMouse:
 		return
-	for panel: Control in [dock, $HUD/Panel, _stats_panel, _lab]:
+	for panel: Control in [dock, cells, bio, $HUD/Panel, _stats_panel, _lab]:
 		if panel.is_visible_in_tree() and panel.get_global_rect().has_point(event.position):
 			return
 	if event is InputEventMouseMotion and (_drag_mask & event.button_mask) != 0:
@@ -448,11 +491,45 @@ func _update_thermal_cell() -> void:
 	if not _thermal_cell.visible:
 		return
 	var text := "Temperatura estimada %.2f K · %s" % [cell.estimated, "região ativa" if cell.active else "região inativa"]
-	if _selector.selected>=56:
+	if _selector.selected>=58:
+		var s:=_world.soil_info(_clicked_cell)
+		var quality: String=["indeterminado","calculado","estimado","fora do domínio"][s.quality]
+		var status: String="%.3f · %s" % [s.ph,quality] if s.ph>=0 else quality
+		text="Bacia %d · %.0f m² · %.1f h\n" % [s.id,s.area,s.elapsed/3600.]
+		if _selector.selected>=63 and _selector.selected<=72:
+			var j:=_selector.selected-63
+			var label: String=["C","H","O","N","P","S","K","Ca","Mg","Fe"][j]
+			var origin: String=["CO₂ e carbonatos","Água e minerais hidratados","Água, óxidos e sais","Nitrato · N₂ não utilizável","Apatita e fosfatos","Anidrita e sulfatos","Feldspato e sais","Calcita, apatita e silicatos","Diopsídio e sulfato","Goethita e sulfato"][j]
+			var a: Array=s.elements[j]
+			text+="%s   ·   %s\n" % [label,origin]
+			text+="Potencial %.6f µmol/m²\n" % (a[3]*1e6/s.area)
+			text+="Coluna inicial · %.3f mol conhecidos\n" % a[10]
+			text+="Bacia · mol de %s\n" % label
+			text+="Matriz ativa %.3f · reativo %.5f\n" % [a[0],a[1]]
+			text+="Poros %.6f · adsorvido %.6f\n" % [a[2],a[5]]
+			text+="Superfície %.5f · subsolo %.5f\n" % [a[8],a[7]]
+			text+="Sedimentos %.5f · água do solo %.2f\n" % [a[6],a[4]]
+			text+="Ar regional %.3f mol\n" % a[9]
+			if j==3: text+="N₂ nos poros %.4f mol\n" % s.n2
+		elif _selector.selected in [62,73,74]:
+			text+="pH %s\n" % status
+			if s.ph>=0:
+				text+="Alcalinidade %.3f µeq/kg\nTampão %.3f µmol/(kg·pH)\n" % [s.alk*1e6,s.buffer*1e6]
+				text+="C inorgânico %.3f µmol/kg\nHCO₃⁻ %.3f · CO₃²⁻ %.4f µmol/kg\n" % [s.dic*1e6,s.hco3*1e6,s.co3*1e6]
+			text+="Histórico %.0f h · amplitude %.3f pH" % [s.history/3600.,s.swing]
+		else:
+			text+="Subsolo %.3f kg/m²\n" % (s.deep/s.area)
+			text+="Saturação profunda %.4f%%\n" % (100*s.deep/s.capacity) if s.capacity>0 else "Sem camada profunda\n"
+			text+="Infiltração %.4f kg/m²\n" % (s.infiltrated/s.area)
+			text+="Acessórios alterados %.4f mg/m²\n" % (s.weathered*1e6/s.area)
+			text+="Transições de gelo %.0f\n" % s.cycles
+			text+="Erosão %.3f kg · depósito %.3f kg\n" % [s.removed,s.deposited]
+			text+="pH %s" % status
+	elif _selector.selected>=56:
 		var e := _world.habitat_info(_clicked_cell,_selector.selected==57)
 		var result: String=["Compatível","Incompatível","Dados insuficientes"][e.status]
 		var days: String="sem histórico" if e.seconds==0 else "%.2f dias · amplitude %.1f K" % [e.seconds/86400,e.swing]
-		text="Região %d   ·   %s\n" % [e.region,result]
+		text="Bacia %d   ·   %s\n" % [e.basin,result]
 		if e.failed: text+="Limitantes · "+", ".join(e.failed)+"\n"
 		if e.unknown: text+="Indeterminados · "+", ".join(e.unknown)+"\n"
 		text+=("Líquido %.3f kg/m² · %.1f K · UR %.1f%%\nPressão %.1f Pa · O₂ %.0f · N₂ %.0f Pa\nCO₂ %.2f · vapor %.2f Pa\nSol %.1f W/m² · %s\npH %s · sais %s\nHistórico · %s\n") % [
@@ -460,6 +537,7 @@ func _update_thermal_cell() -> void:
 			"estimativa" if e.seconds==0 else "saldo %+.1f W/m²" % e.net,
 			"%.2f" % e.ph if e.ph>=0 else "indeterminado",
 			"%.5f mol/kg" % e.salt if e.salt>=0 else "sem solução",days]
+		if _selector.selected==57: text+="Histórico químico %.0f h · ΔpH %.2f\n" % [e.chem_seconds/3600.,e.chem_swing]
 		text+="Disponíveis nos poros (µmol/m²)\n"
 		for j in 10:
 			text+="%s %.4f  " % [["C","H","O","N","P","S","K","Ca","Mg","Fe"][j],e.available[j]*1e6]
@@ -471,7 +549,8 @@ func _update_thermal_cell() -> void:
 			b.name,basis,b.elapsed/86400,b.celsius,b.annual_mm,100*b.humidity,100*b.cover,100*b.canopy] + text
 	elif _selector.selected >= 47:
 		var s := _world.soil_info(_clicked_cell)
-		var ph := "%.2f" % s.ph if s.ph>=0 else "indisponível"
+		var quality: String=["indeterminado","calculado","estimado","fora do domínio"][s.quality]
+		var ph := "%.2f · %s" % [s.ph,quality] if s.ph>=0 else quality
 		text = ("Solo da bacia · %s · pH %s\nAreia %.1f%% · silte %.1f%% · argila %.1f%%\nCascalho %.1f%% · poros %.1f%% · água %.2f%%\nSaturação %.2f%% · retenção %.1f%%\nPotencial %.4f · salinidade %.5f mol/kg\nRetirados %.3f kg · depósito %.3f kg\nCota com sedimentos %.5f m\n") % [
 			["areia","silte","argila","cascalho"][s.type],ph,s.texture[0]*100,s.texture[1]*100,s.texture[2]*100,
 			s.texture[3]*100,s.porosity*100,s.moisture*100,s.saturation*100,s.retention*100,s.fertility,s.salinity,
@@ -498,6 +577,9 @@ func _update_thermal_cell() -> void:
 		text = "Ar regional simulado · %.2f K · %.1f Pa\n%.4f kg/m³ · UR %.2f%% · CO₂ %.1f ppm\nO₂ %.3f%% · transporte (L, S) %.2f, %.2f kg/s\n" % [
 			air.kelvin, air.pressure, air.density, air.relative*100, air.gases[3][1]*1e6,
 			air.gases[1][1]*100, air.east, air.south] + text
+	if _selector.selected>=56:
+		_thermal_cell.text=text.strip_edges()
+		return
 	var light := _world.solar_cell(_clicked_cell)
 	text += "\n%s · %.1f m² · α %.2f · ε %.2f\nIncidente %.1f · absorvida %.1f W/m²" % [
 		light.material, light.area, light.albedo, light.emissivity, light.flux, light.absorbed]
@@ -548,6 +630,8 @@ func _update_thermal_statistics() -> void:
 
 func _show_lab(open: bool) -> void:
 	if open:
+		bio.hide()
+		cells.hide()
 		dock.panel.hide()
 		dock.mark("lab")
 		_show_detail(false, _detail_page)

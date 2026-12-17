@@ -13,17 +13,19 @@ struct Profile {
 };
 struct Evidence {
     double water{},kelvin{},pa{},rh{},sun{},net{},molality{},ph{-1},seconds{},swing{};
-    bool measured{};
+    double chemical_seconds{},chemical_swing{};
+    bool measured{},local{};
     Mixture partial{};
     Elements accessible{};
 };
 inline constexpr std::array factors{"água líquida","temperatura","pressão","umidade","radiação","pH",
-    "salinidade","estabilidade","N₂","O₂","Ar","CO₂","vapor","C","H","O","N","P","S","K","Ca","Mg","Fe"};
+    "salinidade","estabilidade","N₂","O₂","Ar","CO₂","vapor","C","H","O","N","P","S","K","Ca","Mg","Fe","estabilidade química"};
 struct Verdict {
     unsigned failed{},unknown{};
     Suitability status() const {return failed ? Suitability::incompatible :
                                      unknown ? Suitability::unknown : Suitability::compatible;}
 };
 Verdict evaluate(const Evidence&,const Profile&);
+Evidence observe_site(Node,const Atmosphere&,const Hydrology&,const Climate&,const solar::Planet&,double seconds);
 Evidence observe(Node,const Atmosphere&,const Hydrology&,const Climate&,const solar::Planet&,double seconds);
 }

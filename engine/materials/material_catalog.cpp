@@ -54,8 +54,13 @@ constexpr auto catalog = [] {
     basalt.compressive_strength_pa = approximate(200.e6);
     basalt.tensile_strength_pa = approximate(14.e6);
 
-    auto& sand = result[static_cast<std::size_t>(Material::sand)].properties;
-    sand.intrinsic_permeability_m2 = approximate(4.e-12);
+    // Representative intrinsic permeabilities in m². Preserve explicit layer
+    // overrides (including sealed strata) in World::stratum_at.
+    constexpr std::array<double,10> permeabilities{1e-18,1e-19,1e-16,1e-14,1e-13,
+        1e-18,1e-10,4e-12,1e-15,1e-13};
+    for(unsigned i=0;i<permeabilities.size();++i)
+        result[i].properties.intrinsic_permeability_m2=approximate(permeabilities[i]);
+    auto& sand=result[static_cast<unsigned>(Material::sand)].properties;
     sand.internal_friction_degrees = approximate(33.);
     result[static_cast<std::size_t>(Material::gravel)].properties.internal_friction_degrees = approximate(35.);
 

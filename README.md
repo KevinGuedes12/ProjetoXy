@@ -1,10 +1,26 @@
 # Projeto XY
 
-**[Baixar o instalador para Windows x64](https://github.com/KevinGuedes12/ProjetoXy/releases/download/v0.14.3/ProjetoXY-0.14.3-Windows-x64.exe)** · [Versão e verificação SHA-256](https://github.com/KevinGuedes12/ProjetoXy/releases/tag/v0.14.3)
+**Projeto XY 0.15.3** · [Baixar o instalador para Windows x64](https://github.com/KevinGuedes12/ProjetoXy/releases/download/v0.15.3/ProjetoXY-0.15.3-Windows-x64.exe) · [Notas da versão e SHA-256](https://github.com/KevinGuedes12/ProjetoXy/releases/tag/v0.15.3)
 
-Para jogar, baixe o arquivo .exe com a conta que tem acesso ao repositório privado. Clique em **Instalar** e depois em **Abrir Projeto XY**. O pacote inclui o Godot e as bibliotecas de execução, funciona offline e dispensa privilégios administrativos. O ZIP do código-fonte é para desenvolvimento.
+Entre no GitHub com uma conta que tenha acesso ao repositório privado. Abra o instalador, clique em **Instalar** e depois em **Abrir Projeto XY**. O pacote inclui o Godot e as bibliotecas de execução. Funciona offline e dispensa privilégios administrativos.
 
-[Instalação, dependências e instruções para desenvolvedores](documentation/instalacao.md)
+[Instalação e preparação do ambiente de desenvolvimento](documentation/instalacao.md)
+
+## Laboratório celular
+
+Entre em um universo e acesse **Laboratório celular → Rede → Aeróbio → Criar ensaio**. Use **+0,25 s** ou **Iniciar**. Para ver os reagentes limitantes, selecione **Fluxos e limites**.
+
+[Metabolismo e controles](documentation/etapa15-3.md) · [Experimentos, benchmarks e parecer](documentation/etapa15-3/medicoes.md)
+
+**Arquitetura da 0.15.2** · Abra [Abrir-Dev.cmd](Abrir-Dev.cmd), entre em um universo e clique no ícone de dois círculos concêntricos ao lado da molécula. Escolha **Gradiente de Na⁺ e ATP** e use **+0,25 s** para observar um passo. O menu **Esc** salva os ensaios junto com o universo.
+
+[Laboratório celular e modelo físico](documentation/etapa15-2.md) · [Experimentos, desempenho e limites](documentation/etapa15-2/medicoes.md)
+
+**Bancada da 0.15.1** · Execute [Abrir-Dev.cmd](Abrir-Dev.cmd), entre em um universo e abra o ícone de molécula ao lado do frasco. Escolha **Novo ensaio · Glicólise + fermentação** e **Iniciar rede**. O menu **Esc** salva o laboratório junto com o universo.
+
+[Fundação bioquímica](documentation/etapa15-1.md) · [Ensaios e desempenho](documentation/etapa15-1/medicoes.md) · [Catálogo molecular](documentation/etapa15-1/catalogo.tsv)
+
+Na 0.14.4, consulte [ambiente e ciclos](documentation/etapa14-4.md), [experimento anual](documentation/etapa14-4/ano.md), [desempenho](documentation/etapa14-4/medicoes.md) e [mapas](documentation/etapa14-4/galeria.md).
 
 Na **0.14.3**, abra **Criar novo universo**. Selecione um tamanho ou escolha **Personalizado** para editar os dois eixos. A previsão de recursos aparece antes da geração. Os mundos novos começam com **100 m** de profundidade e aceitam até **5000 m**. Os arquivos antigos conservam a profundidade gravada.
 

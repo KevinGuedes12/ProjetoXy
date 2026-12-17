@@ -90,7 +90,7 @@ TEST(Biomes, PhysicalWeekOrFullYear) {
         ASSERT_EQ(s.climate().history(0).seconds,double(d)*86400.);
         const auto gas=a.totals();
         for(unsigned j=0;j<vapor;++j)
-            ASSERT_NEAR(gas.kg[j],a.ledger().initial.kg[j],1e-9*(1+gas.kg[j]));
+            ASSERT_NEAR(gas.kg[j]+h.dissolved_gases()[j],a.ledger().initial.kg[j],1e-9*(1+gas.kg[j]));
         const auto r=h.totals(a);
         const auto& c=s.climate().state();
         ASSERT_LT(std::abs(r.error/r.natural()),1e-8);

@@ -4,7 +4,7 @@ config_version=5
 config/name="Projeto XY"
 run/main_scene="res://scenes/universes.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
-config/version="0.14.3"
+config/version="0.15.3"
 run/max_fps=0
 
 [display]

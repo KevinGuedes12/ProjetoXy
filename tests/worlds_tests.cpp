@@ -185,7 +185,7 @@ TEST(DynamicWorld, Existing142RemainsTwentyMetresAndOriginalUnchanged) {
     EXPECT_EQ(a.world->config().strata.accounted_depth_m,20);
     auto dest=std::filesystem::temp_directory_path()/("xy-143-migration-"+std::to_string(automatic_seed()));
     SnapshotCodec::write(dest,{4,5},*a.world,a.simulation);
-    EXPECT_EQ(SnapshotCodec::saved_engine(dest),1403);
+    EXPECT_EQ(SnapshotCodec::saved_engine(dest),xy::persistence::engine_version);
     auto b=SnapshotCodec::read(dest);
     std::filesystem::remove(dest);
     EXPECT_EQ(b.world->config().strata.accounted_depth_m,20);

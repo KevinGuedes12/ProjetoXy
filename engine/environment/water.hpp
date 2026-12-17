@@ -5,6 +5,7 @@
 #include "engine/chemistry/network.hpp"
 #include "engine/world/terrain/world.hpp"
 
+namespace xy::chemistry::bio {class Lab;}
 namespace xy::env {
 using Node = std::uint32_t;
 using Ion = chemistry::SpeciesId;
@@ -33,6 +34,8 @@ struct DrainageGraph {
     std::vector<SoilProfile> profiles;
     std::vector<std::vector<Node>> catchments;
     std::vector<Pass> links;
+    std::vector<Node> ocean,marine;
+    std::vector<std::array<PorousLayer,2>> layers;
     std::vector<float> beds;
     std::vector<double> prefix;
     std::array<unsigned,5> river_receivers{};
@@ -48,8 +51,9 @@ struct Cloud {
     double kg{}, j{}, rain{};
     bool operator==(const Cloud&) const = default;
 };
+inline constexpr unsigned lactate_slot=chemistry::species_slots;
 struct Tracers {
-    std::array<double,chemistry::species_slots> mol{}, soil{};
+    std::array<double,lactate_slot+1> mol{}, soil{};
     bool operator==(const Tracers&) const = default;
 };
 struct WaterReading {
@@ -62,10 +66,20 @@ struct WaterBudget {
     bool operator==(const WaterBudget&) const = default;
 };
 struct WaterTotals {
-    long double liquid{}, ice{}, vapor{}, cloud{}, soil{}, experiments{}, energy{}, error{}, error_j{};
-    long double natural() const {return liquid+ice+soil+vapor+cloud;}
+    long double liquid{}, ice{}, vapor{}, cloud{}, soil{}, deep{}, experiments{}, energy{}, error{}, error_j{};
+    long double natural() const {return liquid+ice+soil+deep+vapor+cloud;}
+};
+struct Aliquot {
+    double kg{},j{};
+    Salts salts{};
+    bool operator==(const Aliquot&) const=default;
 };
 struct WaterState {
+    Aliquot sampled;
+    // Net mol from the basin into open samples, excluding initial sampling.
+    // KH2PO4, CO2, O2, glucose and sodium lactate.
+    std::array<double,5> exchanged{};
+    double sampled_o2{};
     std::vector<Pool> pools;
     std::vector<Cloud> clouds;
     std::map<Node,Tracers> tracers;
@@ -97,12 +111,16 @@ public:
     WaterReading read(Node i) const;
     WaterTotals totals(const Atmosphere&,const Thermodynamics* = nullptr,const chemistry::Network* = nullptr) const;
     bool add(Node i, double kg, double k);
+    void aerate(Node,Atmosphere&,double dt);
+    double exchange_sample(Node,bool pores,unsigned species,double mol);
+    double contact_sample(Node,bool pores,double joules);
+    bool sample(Node,bool pores,double kg,Aliquot&,Tracers&);
     bool heat(Node i, double j);
     bool salt(Node i, double mol);
     bool dissolve(Node i, chemistry::Network&, chemistry::Id, Ion, double mol);
     bool pour(Node i, ThermalNetwork&, ReservoirId, double kg);
-    void step(double dt,Atmosphere& air,Thermodynamics* terrain=nullptr,double time_s=0);
-    void tick(std::uint64_t tick,unsigned hz, Atmosphere&,Thermodynamics&);
+    void step(double dt,Atmosphere& air,Thermodynamics* terrain=nullptr,double time_s=0,chemistry::bio::Lab* lab=nullptr);
+    void tick(std::uint64_t tick,unsigned hz, Atmosphere&,Thermodynamics&,chemistry::bio::Lab* lab=nullptr);
     void project(const World&, ThermalRegion&) const;
     void migrate(const World&,Thermodynamics::Regions&);
     bool add_salt(Node i,Salt salt,double mol);
@@ -115,6 +133,13 @@ public:
     void rebuild_activity();
     void wake(Node);
     void parallelism(unsigned n) {workers_.reset(); threads_=std::clamp(n,1u,4u);}
+    void full_scan(bool value) {full_scan_=value;}
+    std::uint64_t processed_links() const {return processed_;}
+    std::uint64_t considered_links() const {return considered_;}
+    std::uint64_t marine_links() const {return marine_count_;}
+    void geochemistry(double seconds,Atmosphere&);
+    Mixture dissolved_gases() const;
+    void balance_sea(chemistry::bio::Lab* lab=nullptr);
     double soil_ms() const {return soil_ms_;}
     double ms() const {return ms_;}
     static bool valid(const DrainageGraph&,const WaterState&);
@@ -147,7 +172,16 @@ private:
     };
     std::vector<Local> scratch_;
     std::vector<double> flux_,previous_;
-    std::vector<Node> flowing_;
+    std::vector<Node> flowing_,front_,offset_,incident_,open_end_;
+    // Two directed masks. A bit changes only on liquid appearance/loss or
+    // when the head crosses the next lip in that basin's sorted index.
+    std::vector<std::array<std::uint64_t,2>> open_;
+    bool full_scan_{};
+    std::uint64_t processed_{},considered_{},marine_count_{};
+    void frontier();
+    struct Sea {Node parent{},next{};double level{},area{},delta{},threshold{},upper{};};
+    std::vector<Sea> sea_;
+    std::vector<Node> donors_,receivers_;
     std::vector<std::array<double,2>> proposals_;
     std::vector<Weather> weather_;
     std::map<Node,Tracers> changes_;
@@ -158,7 +192,7 @@ private:
     void ground(double dt);
     void erode(Node,double dt,double out);
     SoilView combined(std::span<const Node>) const;
-    void transport(double dt);
+    void transport(double dt,chemistry::bio::Lab* lab);
     void exchange(double dt,Atmosphere&,Thermodynamics*,double);
 };
 }

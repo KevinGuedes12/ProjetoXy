@@ -25,18 +25,23 @@ Simulation::Simulation(PhysicalTerrain terrain, ClockConfig clock, PhysicalConst
                     }},
                   {"hydrology", env::water_period * clock.hz, 4, {"atmosphere"},
                     [this](std::uint64_t tick, double) {
-                        water_.tick(tick,clock_.config().hz,air_,thermal_);
+                        water_.tick(tick,clock_.config().hz,air_,thermal_,
+                            biochemistry_.running() && !biochemistry_.sites().empty()?&biochemistry_:nullptr);
+                        if(cells_.scheduled()) cells_.contact(water_,env::water_period,&air_);
                     }},
                   {"climate",env::water_period*clock.hz,5,{"hydrology"},
                     [this](std::uint64_t tick,double) {
                         climate_.tick(tick,clock_.config().hz,air_,water_,thermal_);
                     }},
-                  {"biomes",env::Biomes::period*clock.hz,6,{"climate"},
+                  {"geochemistry",3600*clock.hz,6,{"climate"},
+                    [this](std::uint64_t,double dt) {water_.geochemistry(dt,air_);}},
+                  {"biomes",env::Biomes::period*clock.hz,7,{"climate"},
                     [this](std::uint64_t tick,double) {
                         biomes_.update(tick,air_,water_,climate_,thermal_.planet());
                     }},
                   {"chemistry", std::max(1u, clock.hz / 4), 2, {"mechanics"},
-                    [this](std::uint64_t, double dt) { chemistry_.update(dt); }}}),
+                    [this](std::uint64_t, double dt) { chemistry_.update(dt); if(biochemistry_.scheduled()) biochemistry_.update(dt);
+                        if(cells_.scheduled()) cells_.update(dt); }}}),
       update_([this](std::uint64_t tick, double dt) {
           if(agenda_.first()<=tick) {
               agenda_.take(tick,due_);
@@ -51,12 +56,17 @@ Simulation::Simulation(PhysicalTerrain terrain, ClockConfig clock, PhysicalConst
           // aligned on whole seconds. Never cross a custom thermal deadline.
           const auto hz=clock_.config().hz;
           auto delta=std::min({end-now,hz-now%hz,thermal_period_-now%thermal_period_});
-          if(chemistry_.reacting()) {
+          if(chemistry_.reacting() || biochemistry_.scheduled() || cells_.scheduled()) {
               const auto q=std::max(1u,hz/4);
               delta=std::min(delta,q-now%q);
           }
           return std::min(now+delta,agenda_.first());
       }) { thermal_.water_=&water_; thermal_.climate_=&climate_; thermal_.air_=&air_; }
+
+bool Simulation::transfer_bio_heat(chemistry::Id id,ReservoirId reservoir,double q) {
+    if(!biochemistry_.can_heat(id,q) || !thermal_.experiment().apply_energy(reservoir,-q)) return false;
+    return biochemistry_.heat(id,q);
+}
 
 bool Simulation::transfer_chemical_heat(chemistry::Id vessel, ReservoirId thermal_vessel, double joules) {
     if (!chemistry_.can_heat(vessel, joules) || !thermal_.experiment().apply_energy(thermal_vessel, -joules))

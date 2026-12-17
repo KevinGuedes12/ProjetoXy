@@ -4,7 +4,7 @@
 #include "engine/world/terrain/world.hpp"
 
 namespace xy::persistence {
-inline constexpr std::uint32_t engine_version = 1403, catalog_version = 2, physics_version = 1;
+inline constexpr std::uint32_t engine_version = 1503, catalog_version = 2, physics_version = 1;
 struct SnapshotIdentity {
     std::uint64_t world{}, revision{};
     bool operator==(const SnapshotIdentity&) const = default;
@@ -27,6 +27,8 @@ struct SimulationSnapshot {
     ThermalNetwork laboratory;
     Thermodynamics::Regions regions;
     chemistry::Network chemistry;
+    chemistry::bio::Lab biochemistry;
+    chemistry::cell::Lab cells;
     MechanicalBalance archived_mechanics;
 };
 struct LoadedSnapshot {
@@ -47,6 +49,8 @@ private:
     template<class IO, class W> static void terrain(IO& io, W& world, const SnapshotProgress& progress);
     template<class IO, class N> static void network(IO& io, N& net, bool regional);
     template<class IO, class S> static void regions(IO& io, S& state, const Grid& grid, bool legacy);
+    template<class IO, class C> static void cellular_state(IO&,C&);
+    template<class IO, class C> static void biochemical_state(IO&,C&,std::size_t);
     template<class IO, class C> static void chemical_state(IO& io, C& state);
     template<class IO,class S> static void air_fields(IO&, S&);
     template<class IO,class S> static void water_fields(IO&, S&);

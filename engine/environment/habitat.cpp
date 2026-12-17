@@ -24,14 +24,17 @@ Verdict evaluate(const Evidence& e,const Profile& p) {
         range(5,e.ph,p.low_ph,p.high_ph,e.ph>=0);
         range(6,e.molality,0,p.max_molality,e.molality>=0);
     }
+    if(p.chemistry && e.local) range(23,e.chemical_swing,0,1,e.chemical_seconds>=p.history_seconds);
     if(p.history_seconds>0) range(7,e.swing,0,p.max_swing,e.seconds>=p.history_seconds);
     for(unsigned k=0;k<gas_count;++k) range(k+8,e.partial[k],p.minimum_pa[k],1.e30);
     for(unsigned k=0;k<nutrients.size();++k) if(p.min_available_mol_m2[k]>0)
         range(k+13,e.accessible[k],p.min_available_mol_m2[k],1.e30);
     return r;
 }
-Evidence observe(Node i,const Atmosphere& a,const Hydrology& water,const Climate& climate,
+Evidence observe_site(Node id,const Atmosphere& a,const Hydrology& water,const Climate& climate,
                  const solar::Planet& planet,double seconds) {
+    const auto& basin=water.graph().basins[id];
+    const auto i=basin.column;
     Evidence e;
     const auto& d=climate.at(i);
     auto air=a.read(i);
@@ -44,13 +47,22 @@ Evidence observe(Node i,const Atmosphere& a,const Hydrology& water,const Climate
     const auto beam=e.measured ? d.solar : solar::sky(planet,seconds).incident();
     e.sun=beam*sky.transmission();
     e.net=d.net;
-    auto soil=water.regional_soil(i);
-    double liquid=soil.liquid;
-    for(auto id:water.graph().catchments[i]) liquid+=water.read(id).liquid;
-    e.water=liquid/a.at(i).area;
+    auto soil=water.soil(id);
+    e.water=(soil.liquid+water.read(id).liquid)/basin.area;
+    e.local=true; e.chemical_seconds=soil.observed; e.chemical_swing=soil.swing;
     e.molality=soil.liquid>0 ? soil.molality : -1;
     e.ph=soil.ph;
-    for(unsigned j=0;j<nutrients.size();++j) e.accessible[j]=soil.available[j]/a.at(i).area;
+    for(unsigned j=0;j<nutrients.size();++j) e.accessible[j]=soil.available[j]/basin.area;
     return e;
+}
+Evidence observe(Node i,const Atmosphere& a,const Hydrology& water,const Climate& climate,
+                 const solar::Planet& planet,double seconds) {
+    // Never mix disconnected basins. Use the largest basin as representative.
+    const auto& g=water.graph();
+    auto& ids=g.catchments.at(i);
+    if(ids.empty()) return {};
+    Node pick=ids.front();
+    for(auto id:ids) if(g.basins[id].area>g.basins[pick].area) pick=id;
+    return observe_site(pick,a,water,climate,planet,seconds);
 }
 }

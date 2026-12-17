@@ -1,7 +1,7 @@
-param([string[]]$Cases=@("256x256x20","512x512x100","512x1024x500","1024x1024x20","1024x1024x100","1024x1024x500","1024x1024x1000","1024x1024x5000","2048x2048x100","2048x4096x1000","4096x4096x100","4096x4096x5000"))
+param([string]$Folder="etapa14-3/dados",[string[]]$Cases=@("256x256x20","512x512x100","512x1024x500","1024x1024x20","1024x1024x100","1024x1024x500","1024x1024x1000","1024x1024x5000","2048x2048x100","2048x4096x1000","4096x4096x100","4096x4096x5000"))
 $ErrorActionPreference="Stop"
 $root=(Resolve-Path -LiteralPath "$PSScriptRoot/..").Path
-$out="$root/documentation/etapa14-3/dados"
+$out="$root/documentation/$Folder"
 [void][IO.Directory]::CreateDirectory($out)
 foreach($item in $Cases) {
     $parts=$item.Split("x")

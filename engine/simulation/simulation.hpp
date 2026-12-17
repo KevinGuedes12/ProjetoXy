@@ -1,6 +1,6 @@
 #pragma once
 
-#include "engine/chemistry/network.hpp"
+#include "engine/chemistry/cells.hpp"
 #include "engine/physics/mechanics.hpp"
 #include "engine/environment/biomes.hpp"
 #include "engine/simulation/scheduler.hpp"
@@ -69,6 +69,11 @@ public:
     [[nodiscard]] const Thermodynamics& thermal() const { return thermal_; }
     [[nodiscard]] chemistry::Network& chemistry() { return chemistry_; }
     [[nodiscard]] const chemistry::Network& chemistry() const { return chemistry_; }
+    chemistry::bio::Lab& biochemistry() { return biochemistry_; }
+    const chemistry::bio::Lab& biochemistry() const { return biochemistry_; }
+    chemistry::cell::Lab& cells() {return cells_;}
+    const chemistry::cell::Lab& cells() const {return cells_;}
+    bool transfer_bio_heat(chemistry::Id, ReservoirId, double);
     bool transfer_chemical_heat(chemistry::Id vessel, ReservoirId thermal_vessel, double joules_to_chemistry);
     [[nodiscard]] MechanicalBalance mechanical_balance() const;
     [[nodiscard]] const std::deque<MatterEvent>& events() const { return events_; }
@@ -88,6 +93,8 @@ private:
     env::Climate climate_;
     env::Biomes biomes_;
     chemistry::Network chemistry_;
+    chemistry::bio::Lab biochemistry_;
+    chemistry::cell::Lab cells_;
     MechanicalBalance archived_;
     std::uint32_t thermal_period_;
     FixedClock clock_;

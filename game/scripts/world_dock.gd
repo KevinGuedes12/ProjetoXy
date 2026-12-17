@@ -8,6 +8,8 @@ const TABS := [
 	["cell","Inspeção da célula","M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5M8 12a4 4 0 1 1 8 0a4 4 0 1 1-8 0"],
 	["stats","Geografia, matéria e térmica","M3 20V4m0 16h18M7 15v-5m5 5V4m5 11V8"],
 	["lab","Laboratórios de física, química e ambiente","M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1L14 10V3M8 14h8"],
+	["bio","Laboratório bioquímico","M9 6a3 3 0 1 1-6 0a3 3 0 1 1 6 0M21 10a3 3 0 1 1-6 0a3 3 0 1 1 6 0M12 19a3 3 0 1 1-6 0a3 3 0 1 1 6 0M9 7l6 2M7 9l2 7M16 13l-5 4"],
+	["cells","Laboratório celular","M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M6 12a6 6 0 1 0 12 0a6 6 0 1 0-12 0"],
 	["air","Atmosfera","M3 8h10a3 3 0 1 0-3-3M2 12h17a2 2 0 1 0-2-2M4 16h10a3 3 0 1 1-3 3"],
 	["water","Hidrologia","M12 2Q5 11 5 15a7 7 0 1 0 14 0Q19 11 12 2M9 15q0 3 3 3"],
 	["climate","Clima e meteorologia","M10 9a5 5 0 1 0-5 7h13a4 4 0 1 0-2-7A6 6 0 0 0 6 7M6 19h8m3 0h1"],
@@ -346,11 +348,19 @@ func open(key: String) -> void:
 		sync()
 		view._terrain.show()
 	if key==current: key=""
+	view.cells.hide()
+	view.bio.hide()
 	view._show_lab(false)
 	view._show_detail(false,view._detail_page)
 	panel.hide()
 	mark(key)
 	if key.is_empty(): return
+	if key=="cells":
+		view.cells.open()
+		return
+	if key=="bio":
+		view.bio.open()
+		return
 	if key=="lab":
 		show_lab(view._lab._tabs.current_tab)
 		return
@@ -386,6 +396,13 @@ func open(key: String) -> void:
 	if key=="maps":
 		for i in [0,5,24,31,40,47,55,56]:
 			shortcut(view.MODES[i],view._change_mode.bind(i))
+	if key=="soil":
+		shortcut("Intemperismo",view._change_mode.bind(61))
+		shortcut("Alcalinidade",view._change_mode.bind(62))
+		shortcut("Elementos",view._change_mode.bind(63))
+	if key=="water":
+		shortcut("Subsolo",view._change_mode.bind(58))
+		shortcut("Infiltração",view._change_mode.bind(60))
 	if key=="habitat":
 		shortcut("Físico",view._change_mode.bind(56))
 		shortcut("Solo e nutrientes",view._change_mode.bind(57))
@@ -408,6 +425,7 @@ func open(key: String) -> void:
 		choices.add_child(factor)
 	if world or key=="maps": shortcut("Visão geral",view.reset_camera)
 	if key=="cell" or key=="maps": shortcut("Geologia   ·   Perfil vertical",geology)
+	if key in ["soil","water"]: view.get_node("%CellScroll").custom_minimum_size.y=223
 	if key=="perf": view._update_diagnostics()
 	if inspect: view._update_thermal_cell()
 	panel.show()

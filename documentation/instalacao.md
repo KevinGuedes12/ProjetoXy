@@ -2,17 +2,17 @@
 
 ## Para jogar
 
-1. Entre no GitHub com uma conta autorizada e abra a [versão 0.14.3](https://github.com/KevinGuedes12/ProjetoXy/releases/tag/v0.14.3).
-2. Em **Assets**, baixe **ProjetoXY-0.14.3-Windows-x64.exe**. O arquivo inclui o jogo, Godot 4.8 estável, a extensão C++ e a biblioteca de threads. SQLite e Zstandard estão ligados à extensão.
-3. Abra o instalador, selecione **Instalar** e depois **Abrir Projeto XY**. A partir daí, use **Projeto XY 0.14.3** no menu Iniciar.
+1. Entre no GitHub com uma conta autorizada e abra a [versão 0.15.3](https://github.com/KevinGuedes12/ProjetoXy/releases/tag/v0.15.3).
+2. Em **Assets**, baixe **ProjetoXY-0.15.3-Windows-x64.exe**. O arquivo inclui o jogo, Godot 4.8 estável, a extensão C++ e a biblioteca de threads. SQLite e Zstandard estão ligados à extensão.
+3. Abra o instalador, selecione **Instalar** e depois **Abrir Projeto XY**. A partir daí, use **Projeto XY 0.15.3** no menu Iniciar.
 
-O instalador funciona sem internet, Git, Python ou CLion. Use Windows x64 com .NET Framework 4.8 e vídeo compatível com o modo OpenGL do Godot. O pacote utiliza a distribuição oficial do Godot em modo de jogo. A versão 0.14.3 do instalador não tem assinatura digital. Para conferir a integridade, compare o resultado abaixo com o arquivo **.sha256** publicado na mesma versão.
+O instalador funciona sem internet, Git, Python ou CLion. Use Windows x64 com .NET Framework 4.8 e vídeo compatível com o modo OpenGL do Godot. O pacote utiliza a distribuição oficial do Godot em modo de jogo. A versão 0.15.3 do instalador não tem assinatura digital. Para conferir a integridade, compare o resultado abaixo com o arquivo **.sha256** publicado na mesma versão.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\ProjetoXY-0.14.3-Windows-x64.exe
+Get-FileHash -Algorithm SHA256 .\ProjetoXY-0.15.3-Windows-x64.exe
 ```
 
-A pasta de instalação é `%LOCALAPPDATA%\Programs\ProjetoXY\0.14.3`. O instalador verifica o conteúdo antes de gravar, aceita uma instalação idêntica e interrompe se detectar arquivos diferentes na pasta de destino. A opção `--extrair "C:\Jogos\ProjetoXY"` extrai para uma pasta nova, sem atalho. Execute **ProjetoXY.exe** na pasta extraída.
+A pasta de instalação é `%LOCALAPPDATA%\Programs\ProjetoXY\0.15.3`. O instalador verifica o conteúdo antes de gravar, aceita uma instalação idêntica e interrompe se detectar arquivos diferentes na pasta de destino. A opção `--extrair "C:\Jogos\ProjetoXY"` extrai para uma pasta nova, sem atalho. Execute **ProjetoXY.exe** na pasta extraída.
 
 Os universos ficam no diretório de dados do Godot, normalmente `%APPDATA%\Godot\app_userdata\Projeto XY\universos`. O instalador não copia, altera ou apaga mundos de outras instalações. Para desinstalar, feche o jogo e remova a pasta da versão e o respectivo atalho do menu Iniciar. Preserve a pasta de universos. Os avisos das dependências ficam em **licencas**.
 

@@ -34,6 +34,8 @@ namespace {
 namespace store = xy::persistence;
 namespace res = xy::resources;
 namespace chem = xy::chemistry;
+namespace bio = xy::chemistry::bio;
+namespace cellular = xy::chemistry::cell;
 namespace solar = xy::solar;
 
 struct StorageJob {
@@ -978,6 +980,9 @@ public:
         return result;
     }
 
+#include "integration/godot/biochemistry.inc"
+#include "integration/godot/cells.inc"
+
     Array chemistry_elements() const {
         Array result;
         for (const auto& e : chem::elements()) {
@@ -1232,6 +1237,9 @@ public:
                 d[label(name)]=t.ms;
                 d[label(name+"_calls")]=t.calls;
             });
+            d["processed_links"]=s.water().processed_links();
+            d["considered_links"]=s.water().considered_links();
+            d["marine_links"]=s.water().marine_links();
             d["last_soil_ms"]=s.water().soil_ms();
             return d;
         });
@@ -1243,11 +1251,13 @@ public:
     Dictionary habitat_info(Vector2i point,bool strict) const {
         if(!simulation_ || !world_->grid().contains({point.x,point.y})) return {};
         return simulation_->read([&](const xy::Simulation& s) {
-            auto region=xy::env::Node(s.air().index({point.x,point.y}));
-            auto e=evidence(s,region);
+            const auto id=s.water().graph().index({point.x,point.y});
+            auto e=xy::env::observe_site(id,s.air(),s.water(),s.climate(),s.thermal().planet(),
+                                        s.clock().state().ticks*s.clock().delta());
             auto r=xy::env::evaluate(e,strict ? xy::env::Profile::soil() : xy::env::Profile{});
             Dictionary d;
-            d["region"]=region; d["status"]=int(r.status()); d["water"]=e.water; d["kelvin"]=e.kelvin;
+            d["basin"]=id; d["chem_seconds"]=e.chemical_seconds;d["chem_swing"]=e.chemical_swing;
+            d["region"]=s.water().graph().basins[id].column; d["status"]=int(r.status()); d["water"]=e.water; d["kelvin"]=e.kelvin;
             d["pa"]=e.pa; d["sun"]=e.sun; d["net"]=e.net; d["ph"]=e.ph; d["salt"]=e.molality;
             d["humidity"]=e.rh; d["seconds"]=e.seconds; d["swing"]=e.swing;
             Array failed,unknown,gas,available;
@@ -1332,6 +1342,33 @@ public:
             d["id"]=id; d["type"]=v.texture; d["unknown"]=v.unknown; d["dry_reference"]=v.solid_kg;
             d["compaction"]=v.compaction; d["porosity"]=v.pore/(h.graph().rho*v.volume);
             d["retention"]=v.retention; d["moisture"]=v.moisture; d["saturation"]=v.saturation;
+            const auto& basin=h.graph().basins[id];
+            d["area"]=basin.area;d["deep"]=v.groundwater;d["capacity"]=v.capacity;
+            d["infiltrated"]=v.infiltrated;d["weathered"]=v.weathered;d["history"]=v.observed;
+            d["cycles"]=v.cycles; d["swing"]=v.swing; d["elapsed"]=b.elapsed;
+            d["alk"]=v.chemistry.alk;d["buffer"]=v.chemistry.buffer;d["dic"]=v.chemistry.dic;
+            d["hco3"]=v.chemistry.hco3;d["co3"]=v.chemistry.co3;
+            d["quality"]=int(v.chemistry.quality);d["n2"]=v.n2;
+            // Original column inventory for this cell is a separate reference,
+            // not an additional supply for the basin.
+            xy::env::Elements geology{},gas{};
+            if(const auto column=world_->matter_at({point.x,point.y})) {
+                for(unsigned j=0;j<column->layers.size();++j) {
+                    const auto comp=chem::material_composition(column->geology.layers[j].material);
+                    for(auto part:comp.known) {
+                        const auto& sp=*chem::species(part.species);
+                        const double n=column->layers[j].dry_mass_kg*part.by_mass/sp.molar_kg;
+                        for(auto atom:sp.atoms) if(atom.count) for(unsigned k=0;k<geology.size();++k)
+                            if(xy::env::nutrients[k]==atom.element) geology[k]+=n*atom.count;
+                    }
+                }
+            }
+            const auto& air=s.air().at(basin.column);
+            auto mol=[&](auto j){return air.kg[j]/xy::env::molar_masses()[j];};
+            gas[0]=mol(xy::env::co2);
+            gas[1]=2*mol(xy::env::vapor);
+            gas[2]=mol(xy::env::vapor)+2*(gas[0]+mol(xy::env::oxygen));
+            gas[3]=2*mol(xy::env::nitrogen);
             d["permeability"]=v.k; d["ph"]=v.ph; d["salinity"]=v.molality;
             d["fertility"]=v.fertility; d["physical"]=v.physical;
             d["runoff"]=b.drained; d["evap"]=b.evap; d["leached"]=b.leached;
@@ -1342,7 +1379,8 @@ public:
             Array texture,elements,inputs;
             for(auto f:v.fractions) texture.push_back(f);
             for(unsigned i=0;i<10;++i)
-                elements.push_back(Array::make(v.fixed[i],v.bound[i],v.dissolved[i],v.available[i],v.water_atoms[i]));
+                elements.push_back(Array::make(v.fixed[i],v.bound[i],v.dissolved[i],v.available[i],v.water_atoms[i],
+                    v.sorbed[i],v.sedimentary[i]+v.grains_in_transit[i],v.ground_atoms[i],v.surface_atoms[i],gas[i],geology[i]));
             for(auto m:b.input) inputs.push_back(m);
             d["texture"]=texture; d["elements"]=elements; d["inputs"]=inputs;
             return d;
@@ -1431,6 +1469,9 @@ public:
                 const auto t=h.totals(s.air(),&s.thermal(),&s.chemistry());
                 d["ms"]=h.ms();
                 d["mass"]=double(t.natural()+t.experiments);
+                d["deep_kg"]=double(t.deep);
+                d["recharge_kg"]=h.state().soil.percolated;
+                d["springs_kg"]=h.state().soil.springs;
                 d["experiments"]=double(t.experiments);
                 d["initial"]=double(l.initial);
                 d["map_water"]=world_->matter_statistics().water.mass_kg;
@@ -1529,13 +1570,51 @@ public:
     }
 
     Dictionary environment_map(int mode) const {
-        if(!simulation_ || mode<24 || mode==55 || mode>57) return {};
+        if(!simulation_ || mode<24 || mode==55 || mode>74) return {};
         return simulation_->read([&](const xy::Simulation& s) {
             const auto& air=s.air();
             PackedByteArray pixels;
             pixels.resize(air.size()*4);
             auto* out=pixels.ptrw();
-            if(mode>=56) {
+            if(mode>=58) {
+                const auto& h=s.water();
+                const auto& g=h.graph();
+                std::vector<xy::env::Pixel> colors;
+                colors.reserve(g.basins.size());
+                for(xy::env::Node id=0;id<g.basins.size();++id) {
+                    const auto v=h.soil(id);
+                    const double area=g.basins[id].area;
+                    double f=0;bool missing=false;
+                    switch(mode) {
+                        case 58: f=std::log1p(v.groundwater/area)/std::log(1001.);missing=!v.capacity;break;
+                        case 59: f=v.capacity?v.groundwater/v.capacity:0;missing=!v.capacity;break;
+                        case 60: f=std::log1p(v.infiltrated/area)/std::log(1001.);break;
+                        case 61: f=std::log1p(1.e9*v.weathered/area)/std::log(1.e7);break;
+                        case 62: f=.5+.5*std::asinh(1e6*v.chemistry.alk)/std::asinh(1000.);missing=v.ph<0;break;
+                        case 73: f=std::log1p(v.chemistry.dic*1e6)/std::log(1001.);missing=!v.liquid;break;
+                        case 74: f=std::log1p(v.chemistry.buffer*1e6)/std::log(1001.);missing=v.ph<0;break;
+                        default: {
+                            const auto mol=v.available[mode-63]/area;
+                            if(mode==63) f=std::log1p(1e9*mol)/std::log1p(1e9);
+                            else if(mode<=65) f=std::log1p(mol)/std::log1p(1e5);
+                            else f=std::log1p(1e12*mol)/std::log1p(1e7);
+                            break;
+                        }
+                    }
+                    colors.push_back(missing ? inactive_thermal : thermal_color(f));
+                }
+                // One basin per sample, bounded atlas for large universes.
+                const int height=int(g.owner.size()/g.width),side=std::max(1,(std::max(g.width,height)+1023)/1024);
+                const int nx=(g.width+side-1)/side,ny=(height+side-1)/side;
+                pixels.resize(nx*ny*4);out=pixels.ptrw();
+                for(int y=0;y<height;y+=side) for(int x=0;x<g.width;x+=side) {
+                    const auto& color=colors[g.owner[std::min(y+side/2,height-1)*g.width+std::min(x+side/2,g.width-1)]];
+                    out=std::copy(color.begin(),color.end(),out);
+                }
+                Dictionary result;
+                result["side"]=side;result["size"]=Vector2i(nx,ny);result["pixels"]=pixels;
+                return result;
+            } else if(mode>=56) {
                 const auto requirements=mode==57 ? xy::env::Profile::soil() : xy::env::Profile{};
                 constexpr xy::env::Pixel colors[]{{65,193,160,255},{196,95,74,255},{105,124,150,255}};
                 for(xy::env::Node i=0;i<air.size();++i) {
@@ -2111,6 +2190,14 @@ protected:
         ClassDB::bind_method(D_METHOD("lab_body", "id"), &XYWorld::lab_body);
         ClassDB::bind_method(D_METHOD("lab_markers", "bounds"), &XYWorld::lab_markers);
         ClassDB::bind_method(D_METHOD("lab_events"), &XYWorld::lab_events);
+        ClassDB::bind_method(D_METHOD("cell_command","action","parameters"),&XYWorld::cell_command);
+        ClassDB::bind_method(D_METHOD("cell_report","id","medium","audit"),&XYWorld::cell_report);
+        ClassDB::bind_method(D_METHOD("cell_markers","bounds"),&XYWorld::cell_markers);
+        ClassDB::bind_method(D_METHOD("bio_species"),&XYWorld::bio_species);
+        ClassDB::bind_method(D_METHOD("bio_rules"),&XYWorld::bio_rules);
+        ClassDB::bind_method(D_METHOD("bio_create","litres","kelvin","ph"),&XYWorld::bio_create);
+        ClassDB::bind_method(D_METHOD("bio_command","action","id","key","amount","aux","other","point"),&XYWorld::bio_command);
+        ClassDB::bind_method(D_METHOD("bio_report","id","path","point","balance"),&XYWorld::bio_report);
         ClassDB::bind_method(D_METHOD("chemistry_elements"), &XYWorld::chemistry_elements);
         ClassDB::bind_method(D_METHOD("chemistry_species"), &XYWorld::chemistry_species);
         ClassDB::bind_method(D_METHOD("chemistry_reactions"), &XYWorld::chemistry_reactions);

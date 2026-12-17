@@ -5,7 +5,7 @@
 
 namespace xy::persistence {
 namespace {
-enum Block : std::uint16_t { identity_block = 1, geography, temporal, mechanical, thermal, ledgers, chemical, solar_block, air_block, water_block, climate_block, soil_block, biome_block };
+enum Block : std::uint16_t { identity_block = 1, geography, temporal, mechanical, thermal, ledgers, chemical, solar_block, air_block, water_block, climate_block, soil_block, biome_block, biochemical_block, cellular_block };
 constexpr std::uint32_t legacy_engine_version = 700;
 using Timer = std::chrono::steady_clock;
 
@@ -113,6 +113,9 @@ SimulationSnapshot SnapshotCodec::capture(const Simulation& sim) {
         s.regions.emplace(key, ThermalRegion{r.layout, r.cells, copy_network(r.network), r.radiated_tick, r.sunlight, r.normals, r.remainder_j, r.air_tick, r.air_j,r.short_air_j});
     s.archived_mechanics = sim.archived_;
     s.chemistry = sim.chemistry_;
+    s.biochemistry = sim.biochemistry_;
+    s.cells=sim.cells_;
+    s.cells.workers_.reset();
     return s;
 }
 
@@ -135,6 +138,8 @@ std::unique_ptr<Simulation> SnapshotCodec::restore(const World& world, Simulatio
     sim->thermal_.regions_ = std::move(s.regions);
     sim->archived_ = s.archived_mechanics;
     sim->chemistry_ = std::move(s.chemistry);
+    sim->biochemistry_ = std::move(s.biochemistry);
+    sim->cells_=std::move(s.cells);
     return sim;
 }
 
@@ -268,6 +273,74 @@ template<class IO, class S> void SnapshotCodec::regions(IO& io, S& s, const Grid
     }
 }
 
+template<class IO,class C> void SnapshotCodec::cellular_state(IO& io,C& state) {
+    std::uint32_t version=2;
+    io(version);
+    if(version<1 || version>2) throw IncompatibleSave("Versão celular incompatível.");
+    io(state.running_,state.adaptive_,state.steps_,state.elapsed_,state.threads_);
+    constexpr auto limit=chemistry::cell::Lab::maximum;
+    auto stock=[](auto& f,auto& items){
+        f.list(items,256,[](auto& g,auto& x){g(x.id,x.mol);});
+    };
+    std::size_t assigned=0;
+    io.list(state.media_,limit,[&](auto& f,auto& m) {
+        f(m.position.x,m.position.y,m.source,m.basin,m.sample.kg,m.sample.j);
+        for(auto& n:m.sample.salts) f(n);
+        f(m.input_j,m.external_j,m.next,m.asleep,m.fluid.heat);
+        stock(f,m.fluid.stock);stock(f,m.native);stock(f,m.added);
+        if(version>=2) {f(m.connected,m.isolated);stock(f,m.received);stock(f,m.returned);}
+        else if constexpr(IO::reading) m.isolated=m.source!=chemistry::cell::Source::synthetic;
+        f.list(m.ids,std::uint32_t(limit-assigned),[](auto& g,auto& id){g(id);});
+        assigned+=m.ids.size();
+    });
+    io.list(state.cells_,limit,[&](auto& f,auto& c) {
+        f(c.id,c.medium,c.position.x,c.position.y,c.born,c.broken,c.initial_volume,c.lipid,
+          c.separated,c.atp_used,c.incorporated,c.degraded,c.electric_work,c.dissipated,
+          c.routes,c.conductance,c.state,c.cause,c.cytoplasm.heat);
+        stock(f,c.cytoplasm.stock);
+        auto& v=c.flux;
+        f(v.water,v.urea,v.facilitated,v.ion,v.primary,v.secondary,v.heat,v.work,v.dissipation);
+        if(version>=2) f.list(c.network,1,[](auto& g,auto& n) {
+            g(n.mask,n.capacity,n.proton_in,n.gas_in,n.carbon_out,n.lactate_out,n.phosphate_in,n.heat,n.produced,n.used,
+              n.recording,n.cursor);
+            for(auto& r:n.flux) g(r.extent,r.rate,r.gibbs,r.limiting,r.stop);
+            g.list(n.history,48,[](auto& h,auto& p) {h(p.time);for(auto& x:p.mm) h(x);});
+        });
+    });
+    require(assigned==state.cells_.size(),"Vínculos celulares incompletos.");
+}
+
+template<class IO, class C> void SnapshotCodec::biochemical_state(IO& io,C& state,std::size_t basins) {
+    using chemistry::bio::Lab;
+    std::uint32_t version=2;
+    io(version);
+    if(version<1 || version>2) throw IncompatibleSave("Versão bioquímica incompatível.");
+    if(version>=2) io(state.field_j_);
+    auto stock=[](auto& f,auto& inv) {
+        f.list(inv,256,[](auto& g,auto& a){g(a.id,a.mol,a.solid,a.adsorbed);});
+    };
+    io(state.running_,state.elapsed_,state.degraded_,state.bath_j_);
+    stock(io,state.added_);
+    io.list(state.vessels_,Lab::maximum,[&](auto& f,auto& v) {
+        f(v.litres,v.initial_k,v.initial_ph,v.thermal_j,v.external_j);
+        stock(f,v.stock);
+        f.list(v.network,128,[](auto& g,auto& c){g(c.path,c.catalyst,c.extent,c.last_rate,c.enabled);});
+    });
+    io.list(state.links_,Lab::maximum,[](auto& f,auto& m){f(m.a,m.b,m.species,m.conductance,m.volts,m.transferred);});
+    auto n=std::uint32_t(state.sites_.size());
+    io(n);
+    require(n<=basins,"Excesso de amostras.");
+    if constexpr(IO::reading) {
+        for(std::uint32_t i=0;i<n;++i) {
+            std::uint32_t id{};
+            io(id);
+            require(id<basins && !state.sites_.contains(id),"Amostra inválida.");
+            stock(io,state.sites_[id]);
+        }
+        state.rebuild();
+    } else for(auto& [id,inv]:state.sites_) {io(id);stock(io,inv);}
+}
+
 template<class IO, class C> void SnapshotCodec::chemical_state(IO& io, C& state) {
     auto catalog = chemistry::catalog_version;
     auto rules = chemistry::rules_version;
@@ -321,9 +394,17 @@ template<class IO, class S> void SnapshotCodec::air_fields(IO& io,S& s) {
 
 template<class IO,class S> void SnapshotCodec::water_fields(IO& io,S& s) {
     auto& d=s.water.data_;
-    std::uint32_t version=1;
+    std::uint32_t version=3;
     io(version);
-    if(version!=1) throw IncompatibleSave("Versão hídrica inválida.");
+    if(version<1 || version>3) throw IncompatibleSave("Versão hídrica inválida.");
+    if(version>=3) {
+        io(d.sampled_o2);
+        for(auto& x:d.exchanged) io(x);
+    }
+    if(version>=2) {
+        io(d.sampled.kg,d.sampled.j);
+        for(auto& n:d.sampled.salts) io(n);
+    }
     auto& b=d.ledger;
     io(b.initial,b.initial_j,b.input,b.input_j,b.solar_j,b.skin_j,b.air_j,b.evap,b.condensed,
         b.rain,b.infiltration,b.moved,b.updates,b.last_tick);
@@ -335,8 +416,9 @@ template<class IO,class S> void SnapshotCodec::water_fields(IO& io,S& s) {
     io(count);
     require(count<=d.pools.size(),"Registros de solutos inválidos.");
     const auto record=[&](auto& t) {
-        for(auto& m:t.mol) io(m);
-        for(auto& m:t.soil) io(m);
+        auto len=version>=3?t.mol.size():chemistry::species_slots;
+        for(unsigned i=0;i<len;++i) io(t.mol[i]);
+        for(unsigned i=0;i<len;++i) io(t.soil[i]);
     };
     if constexpr(IO::reading) {
         for(std::uint32_t n=0;n<count;++n) {
@@ -371,17 +453,43 @@ template<class IO,class S> void SnapshotCodec::climate_fields(IO& io,S& s) {
 
 template<class IO,class S> void SnapshotCodec::soil_fields(IO& io,S& s) {
     auto& d=s.water.data_.soil;
-    std::uint32_t version=2;
+    std::uint32_t version=3;
     io(version);
-    if(version!=1 && version!=2) throw IncompatibleSave("Versão do solo incompatível.");
+    if(version<1 || version>3) throw IncompatibleSave("Versão do solo incompatível.");
     io(d.drained,d.evap,d.leached,d.dissolved,d.precipitated,d.steps);
     for(auto& n:d.input) io(n);
     io.list(d.stocks,std::uint32_t(s.water.graph().profiles.size()),[&](auto& f,auto& b) {
         for(unsigned j=0;j<5;++j) f(b.solid[j],b.solution[j],b.mobile[j],b.removed[j],b.suspended[j],b.deposit[j]);
-        if(version==2) for(unsigned j=5;j<7;++j) f(b.solid[j],b.solution[j],b.mobile[j]);
+        if(version>=2) for(unsigned j=5;j<7;++j) f(b.solid[j],b.solution[j],b.mobile[j]);
+        if(version==3) {
+            for(unsigned j=7;j<12;++j) f(b.solid[j],b.solution[j],b.mobile[j]);
+            for(auto& n:b.fragments) f(n);
+            f(b.adsorbed,b.weathered_kg,b.infiltrated,b.last_k,b.ph_min,b.ph_max,b.observed,b.cycles);
+        }
     });
-    if constexpr(IO::reading) if(version==1) for(env::Node i=0;i<d.stocks.size();++i)
-        for(unsigned j=5;j<7;++j) d.stocks[i].solid[j]=s.water.graph().profiles[i].reserve(j);
+    if(version<3) {
+        if constexpr(IO::reading) for(env::Node i=0;i<d.stocks.size();++i)
+            for(unsigned j=version==1 ? 5 : 7;j<env::mineral_count;++j)
+                d.stocks[i].solid[j]=s.water.graph().profiles[i].reserve(j);
+        return;
+    }
+    std::uint32_t count=std::uint32_t(d.deep.size());
+    io(d.percolated,d.springs,d.elapsed,count);
+    require(count<=d.stocks.size() && d.percolated>=0 && d.springs>=0 && d.elapsed>=0,"Subsolo inválido.");
+    auto layers=[&](auto& pair) {
+        for(auto& a:pair) {
+            io(a.kg,a.j);
+            for(auto& n:a.solution) io(n);
+        }
+    };
+    if constexpr(IO::reading) {
+        for(std::uint32_t j=0;j<count;++j) {
+            env::Node id{};
+            io(id);
+            require(id<d.stocks.size() && !d.deep.contains(id),"Aquífero duplicado ou desconhecido.");
+            layers(d.deep[id]);
+        }
+    } else for(auto& [id,pair]:d.deep) {io(id);layers(pair);}
 }
 template<class IO,class S> void SnapshotCodec::biome_fields(IO& io,S& s) {
     auto& system=s.biomes;
@@ -413,10 +521,17 @@ void SnapshotCodec::validate(const World& world, const SimulationSnapshot& s) {
         s.water.ledger().last_tick<=s.clock.ticks && env::Hydrology::valid(s.water.graph(),s.water.data_),
         "Inventário hídrico inválido.");
     const auto gases=s.air.totals();
+    auto dissolved=s.water.dissolved_gases();
+    const auto& sampled=s.water.state().sampled;
+    dissolved[env::co2]+=sampled.salts[env::aqueous_co2]*env::molar_masses()[env::co2];
+    dissolved[env::nitrogen]+=sampled.salts[env::aqueous_n2]*env::molar_masses()[env::nitrogen];
+    const auto& w=s.water.state();
+    dissolved[env::co2]+=w.exchanged[1]*env::molar_masses()[env::co2];
+    dissolved[env::oxygen]+=(w.sampled_o2+w.exchanged[2])*env::molar_masses()[env::oxygen];
     const auto& air=s.air.ledger();
     const auto& h=s.water.ledger();
     for(unsigned i=0;i<env::gas_count;++i) {
-        const auto phase=i==env::vapor ? h.evap-h.condensed : 0.L;
+        const auto phase=i==env::vapor ? h.evap-h.condensed : -static_cast<long double>(dissolved[i]);
         require(std::abs(gases.kg[i]-air.initial.kg[i]-air.external.kg[i]-phase)<=
             1.e-8L*(1+air.initial.kg[i]+std::abs(air.external.kg[i])+std::abs(phase)), "Massa de gás divergente.");
     }
@@ -444,6 +559,8 @@ void SnapshotCodec::validate(const World& world, const SimulationSnapshot& s) {
             std::abs(b.net() + r.air_j - (balance.incoming - balance.outgoing)) <=
                 1e-10L * (1 + b.incident + std::abs(b.emitted) + std::abs(r.air_j)), "Balanço radiativo inválido.");
     }
+    require(s.cells.valid(world.grid(),s.water),"Inventário ou vínculo celular inválido.");
+    require(s.biochemistry.valid(s.water.graph().basins.size()),"Experimento bioquímico inválido.");
     require(s.chemistry.valid(), "Inventário ou estado químico inválido.");
     for (chemistry::Id id = 1; id <= s.chemistry.size(); ++id) {
         const auto region = s.chemistry.get(id)->region;
@@ -494,6 +611,8 @@ ArchiveInfo SnapshotCodec::write(const std::filesystem::path& path, SnapshotIden
     output.begin(climate_block); climate_fields(io,state); output.end();
     output.begin(soil_block); soil_fields(io,state); output.end();
     output.begin(biome_block); biome_fields(io,state); output.end();
+    output.begin(biochemical_block); biochemical_state(io,state.biochemistry,state.water.graph().basins.size()); output.end();
+    output.begin(cellular_block); cellular_state(io,state.cells);output.end();
     notify(progress, .92);
     auto info = output.finish();
     const auto duration = std::chrono::duration<double, std::milli>(Timer::now() - start).count();
@@ -521,7 +640,7 @@ LoadedSnapshot SnapshotCodec::read(const std::filesystem::path& path, const Snap
     double seconds{};
     Seed visual{};
     io(result.identity.world, result.identity.revision, source_engine, seconds, visual);
-    if (source_engine != legacy_engine_version && source_engine != 800 && source_engine != 900 && source_engine != 1000 && source_engine != 1100 && source_engine != 1200 && source_engine != 1300 && source_engine != 1400 && source_engine != 1401 && source_engine != 1402 && source_engine != engine_version)
+    if (source_engine != legacy_engine_version && source_engine != 800 && source_engine != 900 && source_engine != 1000 && source_engine != 1100 && source_engine != 1200 && source_engine != 1300 && source_engine != 1400 && source_engine != 1401 && source_engine != 1402 && source_engine != 1403 && source_engine != 1404 && source_engine != 1501 && source_engine != 1502 && source_engine != engine_version)
         throw IncompatibleSave("Versão do estado do motor incompatível.");
     versions(io,source_engine);
     WorldConfig config;
@@ -592,6 +711,12 @@ LoadedSnapshot SnapshotCodec::read(const std::filesystem::path& path, const Snap
             && s.water.data_.pools.size()==s.water.graph().basins.size(),"Inventários regionais incompatíveis.");
         s.biomes=env::Biomes(s.air,s.water,s.climate,s.planet);
         s.biomes.data_->last_tick=s.clock.ticks;
+    }
+    if(source_engine>=1501) {
+        input.begin(biochemical_block); biochemical_state(io,s.biochemistry,s.water.graph().basins.size()); input.end();
+    }
+    if(source_engine>=1502) {
+        input.begin(cellular_block); cellular_state(io,s.cells); input.end();
     }
     result.archive = input.finish();
     s.water.rebuild_activity();

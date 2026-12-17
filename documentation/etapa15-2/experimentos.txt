@@ -1,0 +1,50 @@
+Note: Google Test filter = Cell.*
+[==========] Running 12 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 12 tests from Cell
+[ RUN      ] Cell.IsotonicHypotonicHypertonic
+XYCELL iso t=1 V_pL=0.523599 P_Pa=101325 T_K=298.15 pH=7 Vm_mV=0 Nernst_mV=-2.85245e-15 ATP_amol=0 degraded=0 state=0 E_J=3.1102e-22 mass_kg=-1.56004e-27 atoms_mol=1.74483e-25 Q_C=0
+XYCELL hypo t=1 V_pL=0.529778 P_Pa=101325 T_K=298.15 pH=7 Vm_mV=0 Nernst_mV=-12.8198 ATP_amol=0 degraded=0 state=0 E_J=-4.63221e-23 mass_kg=-5.82114e-27 atoms_mol=6.46235e-25 Q_C=0
+XYCELL hyper t=1 V_pL=0.511353 P_Pa=101325 T_K=298.15 pH=7 Vm_mV=0 Nernst_mV=14.4874 ATP_amol=0 degraded=0 state=0 E_J=1.85288e-22 mass_kg=2.43282e-27 atoms_mol=2.71419e-25 Q_C=0
+[       OK ] Cell.IsotonicHypotonicHypertonic (0 ms)
+[ RUN      ] Cell.PressureRuptureReturnsEverythingOnce
+break_seconds=2
+XYCELL rupture t=12.5 V_pL=0 P_Pa=0 T_K=0 pH=0 Vm_mV=0 Nernst_mV=0 ATP_amol=0 degraded=0 state=2 E_J=1.69407e-21 mass_kg=1.49017e-26 atoms_mol=1.65436e-24 Q_C=0
+[       OK ] Cell.PressureRuptureReturnsEverythingOnce (0 ms)
+[ RUN      ] Cell.PassiveAndFacilitated
+XYCELL diffusion t=0.75 V_pL=0.523683 P_Pa=101325 T_K=298.15 pH=7 Vm_mV=0 Nernst_mV=0.0041722 ATP_amol=0 degraded=0 state=0 E_J=-1.45584e-22 mass_kg=2.04877e-27 atoms_mol=2.2617e-25 Q_C=0
+[       OK ] Cell.PassiveAndFacilitated (0 ms)
+[ RUN      ] Cell.NernstAndElectricalWork
+XYCELL ion t=2 V_pL=0.523599 P_Pa=101325 T_K=298.15 pH=7 Vm_mV=0.508764 Nernst_mV=0.508764 ATP_amol=0 degraded=0 state=0 E_J=5.45526e-22 mass_kg=-2.48951e-27 atoms_mol=2.77881e-25 Q_C=7.9158e-24
+[       OK ] Cell.NernstAndElectricalWork (0 ms)
+[ RUN      ] Cell.PrimaryAndSecondaryEnergyGates
+XYCELL pump t=0.5 V_pL=0.523009 P_Pa=101325 T_K=298.15 pH=6.06884 Vm_mV=-195.799 Nernst_mV=0.534109 ATP_amol=6.50278 degraded=0 state=0 E_J=8.54064e-22 mass_kg=-1.6583e-27 atoms_mol=1.85288e-25 Q_C=-3.96534e-24
+XYCELL coupled t=0.75 V_pL=0.522817 P_Pa=101325 T_K=298.15 pH=6.06876 Vm_mV=-97.3381 Nernst_mV=0.521566 ATP_amol=6.50278 degraded=0 state=0 E_J=9.13621e-22 mass_kg=-4.33986e-27 atoms_mol=4.82561e-25 Q_C=-2.01014e-23
+[       OK ] Cell.PrimaryAndSecondaryEnergyGates (0 ms)
+[ RUN      ] Cell.PhosphateFastPathMatchesGeochemistry
+[       OK ] Cell.PhosphateFastPathMatchesGeochemistry (0 ms)
+[ RUN      ] Cell.PhosphateBufferAndCounterions
+XYCELL acid t=0 V_pL=0.523599 P_Pa=101325 T_K=298.15 pH=5.01998 Vm_mV=0 Nernst_mV=0 ATP_amol=0 degraded=0 state=0 E_J=3.1102e-22 mass_kg=-1.57166e-27 atoms_mol=1.74483e-25 Q_C=0
+XYCELL buffer t=0 V_pL=0.523599 P_Pa=101325 T_K=298.15 pH=7.19821 Vm_mV=0 Nernst_mV=-736.953 ATP_amol=0 degraded=0 state=0 E_J=3.1102e-22 mass_kg=-1.57166e-27 atoms_mol=1.74483e-25 Q_C=0
+[       OK ] Cell.PhosphateBufferAndCounterions (0 ms)
+[ RUN      ] Cell.LipidGrowthDamageAndThermalRupture
+XYCELL growth t=0 V_pL=0.523599 P_Pa=101325 T_K=298.15 pH=7 Vm_mV=0 Nernst_mV=-2.85245e-15 ATP_amol=0 degraded=0 state=0 E_J=3.1102e-22 mass_kg=-1.56004e-27 atoms_mol=1.74483e-25 Q_C=0
+XYCELL damage t=4 V_pL=0.523383 P_Pa=101325 T_K=321.745 pH=3.41832 Vm_mV=0 Nernst_mV=-0.0115593 ATP_amol=0 degraded=6.65859e-17 state=1 E_J=2.30535e-21 mass_kg=8.20014e-27 atoms_mol=9.09078e-25 Q_C=-2.37855e-27
+XYCELL thermal t=6 V_pL=0 P_Pa=0 T_K=0 pH=0 Vm_mV=0 Nernst_mV=0 ATP_amol=0 degraded=6.65859e-17 state=2 E_J=2.45176e-21 mass_kg=-3.10075e-28 atoms_mol=3.44245e-26 Q_C=-2.37855e-27
+[       OK ] Cell.LipidGrowthDamageAndThermalRupture (0 ms)
+[ RUN      ] Cell.MembraneRespondsToChemicalAndDehydrationStress
+XYCELL chemical t=1 V_pL=0 P_Pa=0 T_K=0 pH=0 Vm_mV=0 Nernst_mV=0 ATP_amol=0 degraded=1.14392e-17 state=2 E_J=3.8133e-22 mass_kg=-4.22172e-27 atoms_mol=4.68695e-25 Q_C=-5.76798e-25
+XYCELL dehydration t=75 V_pL=0 P_Pa=0 T_K=0 pH=0 Vm_mV=0 Nernst_mV=0 ATP_amol=0 degraded=0 state=2 E_J=3.38813e-21 mass_kg=-2.98033e-26 atoms_mol=3.30872e-24 Q_C=0
+[       OK ] Cell.MembraneRespondsToChemicalAndDehydrationStress (0 ms)
+[ RUN      ] Cell.CompetitionCannotOverdraw
+XYCELL competition t=1.25 V_pL=0.523599 P_Pa=101325 T_K=298.15 pH=7 Vm_mV=0 Nernst_mV=-5.30578e-05 ATP_amol=0 degraded=0 state=0 E_J=-3.30872e-24 mass_kg=4.38416e-29 atoms_mol=4.84676e-27 Q_C=0
+[       OK ] Cell.CompetitionCannotOverdraw (0 ms)
+[ RUN      ] Cell.WorkersSleepAndWakeMatchFixedStep
+[       OK ] Cell.WorkersSleepAndWakeMatchFixedStep (40 ms)
+[ RUN      ] Cell.NativeAliquotsOldSaveAndReplay
+[       OK ] Cell.NativeAliquotsOldSaveAndReplay (43 ms)
+[----------] 12 tests from Cell (85 ms total)
+
+[----------] Global test environment tear-down
+[==========] 12 tests from 1 test suite ran. (85 ms total)
+[  PASSED  ] 12 tests.

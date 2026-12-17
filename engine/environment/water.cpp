@@ -1,3 +1,4 @@
+#include "engine/chemistry/biochemistry.hpp"
 #include "engine/environment/climate.hpp"
 #include <algorithm>
 #include <chrono>
@@ -38,6 +39,7 @@ Activity Hydrology::classify(Node i) const {
 }
 void Hydrology::rebuild_activity() {
     counts_={};
+    offset_.clear();
     states_.resize(data_.pools.size());
     shifts_.resize(states_.size());
     curves_.resize(states_.size());
@@ -96,7 +98,7 @@ WaterReading Hydrology::read(Node i) const {
     r.saturation=cap>0 ? p.soil/cap : 0;
     if(const auto f=data_.tracers.find(i);f!=data_.tracers.end())
         r.mol=std::accumulate(f->second.mol.begin(),f->second.mol.end(),0.);
-    if(!data_.soil.stocks.empty()) for(auto amount:data_.soil.stocks[i].mobile) r.mol+=2*amount;
+    if(!data_.soil.stocks.empty()) for(unsigned j=0;j<mineral_count;++j) r.mol+=2*data_.soil.stocks[i].mobile[j];
     return r;
 }
 WaterTotals Hydrology::totals(const Atmosphere& a,const Thermodynamics* t,const chemistry::Network* c) const {
@@ -108,6 +110,9 @@ WaterTotals Hydrology::totals(const Atmosphere& a,const Thermodynamics* t,const 
         r.energy+=p.j;
         r.energy+=p.soil_j;
     }
+    for(auto& [id,layers]:data_.soil.deep) for(auto& layer:layers) {
+        r.deep+=layer.kg; r.energy+=layer.j;
+    }
     r.liquid-=r.ice;
     for(const auto& cloud:data_.clouds) {r.cloud+=cloud.kg; r.energy+=cloud.j;}
     auto air=a.totals();
@@ -115,8 +120,8 @@ WaterTotals Hydrology::totals(const Atmosphere& a,const Thermodynamics* t,const 
     r.energy+=air.energy;
     const auto& l=ledger();
     const auto& b=a.ledger();
-    r.error=r.natural()-l.initial-l.input-b.initial.kg[vapor]-b.external.kg[vapor];
-    r.error_j=r.energy-l.initial_j-l.input_j-l.solar_j-l.skin_j-b.initial.energy-b.external.energy+b.contact_j-b.climate_j;
+    r.error=r.natural()+data_.sampled.kg-l.initial-l.input-b.initial.kg[vapor]-b.external.kg[vapor];
+    r.error_j=r.energy+data_.sampled.j-l.initial_j-l.input_j-l.solar_j-l.skin_j-b.initial.energy-b.external.energy+b.contact_j-b.climate_j;
     if(t) {
         const auto& net=t->experiment();
         for(ReservoirId id=1;id<=net.size();++id) {
@@ -139,6 +144,101 @@ bool Hydrology::add(Node i,double kg,double k) {
     invalidate();
     data_.ledger.input+=kg; data_.ledger.input_j+=j;
     return true;
+}
+// Explicit, one-way extraction. No sampling by camera or by a dry basin.
+// The aliquot owns the debit; it is never reintroduced into natural stocks.
+bool Hydrology::sample(Node i,bool pores,double kg,Aliquot& out,Tracers& small) {
+    if(i>=data_.pools.size() || !(kg>=1e-6 && kg<=1)) return false;
+    auto& p=data_.pools[i];
+    auto& mass=pores?p.soil:p.kg;
+    auto& heat=pores?p.soil_j:p.j;
+    if(!(mass>kg && mass-kg<mass)) return false;
+    auto phase=phase_reading({Material::water,mass,heat});
+    double liquid=mass*phase.fractions[1];
+    if(!(phase.kelvin>=273.15 && phase.kelvin<=350 && liquid>kg)) return false;
+    const double debit=mass-(mass-kg);
+    if(debit>liquid || std::abs(debit-kg)>.01*kg) return false;
+    out={debit,debit*liquid_h(phase.kelvin),{}};
+    small={};
+    const double fraction=debit/liquid;
+    mass-=debit; heat-=out.j;
+    data_.sampled.kg+=debit;data_.sampled.j+=out.j;
+    if(i<data_.soil.stocks.size()) {
+        auto& s=data_.soil.stocks[i];
+        auto& source=pores?s.solution:s.mobile;
+        for(unsigned j=0;j<source.size();++j) {
+            out.salts[j]=source[j]*fraction;
+            source[j]-=out.salts[j];
+            data_.sampled.salts[j]+=out.salts[j];
+        }
+    }
+    if(auto it=data_.tracers.find(i);it!=data_.tracers.end()) {
+        auto& source=pores?it->second.soil:it->second.mol;
+        for(unsigned j=0;j<source.size();++j) {
+            small.mol[j]=source[j]*fraction;
+            source[j]-=small.mol[j];
+        }
+    }
+    data_.sampled_o2+=small.mol[unsigned(Ion::oxygen)];
+    wake(i);invalidate();
+    return true;
+}
+// Only a linked surface bath requests this finite air/water contact.
+void Hydrology::aerate(Node i,Atmosphere& air,double dt) {
+    auto& p=data_.pools.at(i);
+    auto column=graph().basins[i].column;
+    if(!p.kg || column>=air.size()) return;
+    auto& a=air.columns_[column];
+    auto k=phases(p).kelvin;
+    if(k<273.15 || k>323.15 || phases(p).fractions[1]<.999) return;
+    constexpr unsigned slot=unsigned(Ion::oxygen);
+    double stock=data_.tracers.contains(i)?data_.tracers.at(i).mol[slot]:0;
+    auto state=air.read(column);
+    double target=p.kg*.0013*state.partial[oxygen]*1.e-5*std::exp(1500*(1/k-1/298.15));
+    double molar=molar_masses()[oxygen];
+    double kg=std::clamp((target-stock)*(-std::expm1(-dt/86400))*molar,-stock*molar,.01*a.kg[oxygen]);
+    kg=a.kg[oxygen]-(a.kg[oxygen]-kg);
+    if(!kg || stock+kg/molar<0) return;
+    double j=kg*enthalpy(oxygen,kg>0?state.kelvin:k);
+    if(!physical(p.kg,p.j+j)) return;
+    a.kg[oxygen]-=kg;a.energy-=j;p.j+=j;
+    data_.tracers[i].mol[slot]+=kg/molar;
+    wake(i);invalidate();
+}
+double Hydrology::exchange_sample(Node i,bool pores,unsigned species,double mol) {
+    if(!mol || !std::isfinite(mol) || i>=data_.pools.size() || species>=5) return 0;
+    double* stock=nullptr;
+    double* sodium=nullptr;
+    if(species<2) {
+        if(i>=data_.soil.stocks.size()) return 0;
+        auto& s=data_.soil.stocks[i];
+        stock=&(pores?s.solution:s.mobile)[species?aqueous_co2:3];
+    } else {
+        auto& s=data_.tracers[i];
+        auto& t=pores?s.soil:s.mol;
+        stock=&t[species==2?unsigned(Ion::oxygen):species==3?unsigned(Ion::glucose):lactate_slot];
+        if(species==4) sodium=&t[unsigned(Ion::sodium)];
+    }
+    double n=*stock-(*stock-mol);
+    if(!n || n>*stock || (sodium && n>*sodium) || std::abs(n-mol)>.01*std::abs(mol)) return 0;
+    *stock-=n;
+    if(sodium) *sodium-=n;
+    data_.exchanged[species]+=n;
+    wake(i);invalidate();
+    return n;
+}
+double Hydrology::contact_sample(Node i,bool pores,double q) {
+    if(i>=data_.pools.size() || !std::isfinite(q)) return 0;
+    auto& p=data_.pools[i];
+    auto& j=pores?p.soil_j:p.j;
+    auto kg=pores?p.soil:p.kg;
+    if(!kg || !physical(kg,j-q)) return 0;
+    double moved=j-(j-q);
+    if(moved==0) return 0;
+    j-=moved;
+    data_.ledger.input_j-=moved;
+    wake(i);invalidate();
+    return moved;
 }
 bool Hydrology::heat(Node i,double j) {
     if(i>=data_.pools.size()) return false;
@@ -232,7 +332,7 @@ void Hydrology::migrate(const World&,Thermodynamics::Regions& regions) {
     }
 }
 
-void Hydrology::transport(double dt) {
+void Hydrology::transport(double dt,chemistry::bio::Lab* lab) {
     const auto& g=graph();
     ranges(unsigned(data_.pools.size()),[&](Node first,Node last){
         for(Node i=first;i<last;++i) {
@@ -251,6 +351,7 @@ void Hydrology::transport(double dt) {
             if(amount>0) {
                 if(!data_.soil.stocks.empty()) {
                     auto& x=data_.soil.stocks[i];
+                    x.infiltrated+=amount;
                     for(unsigned k=0;k<x.mobile.size();++k) {
                         const double n=x.mobile[k]*(amount/s.liquid);
                         x.mobile[k]-=n; x.solution[k]+=n;
@@ -274,10 +375,8 @@ void Hydrology::transport(double dt) {
         // hypsometry is unchanged. The higher lip controls the shared pass.
         if(!data_.soil.stocks.empty()) for(Node i=first;i<last;++i) {
             auto& u=scratch_[i];
-            // Only erosion or deposition changes this offset. Stagger a
-            // defensive re-evaluation to avoid a periodic full-world rescan.
-            static constexpr unsigned deadlines[]{36,6,2,1};
-            if(dirty_[i] || (ledger().updates+i)%deadlines[unsigned(states_[i])]==0) {
+            // Erosion, deposition, wake and restore invalidate the local datum.
+            if(dirty_[i]) {
                 const auto& soil=data_.soil.stocks[i];
                 double offset=0;
                 for(unsigned k=0;k<grains.size();++k) {
@@ -294,8 +393,32 @@ void Hydrology::transport(double dt) {
     flowing_.clear();
     flux_.resize(g.links.size());
     proposals_.resize(g.links.size());
-    ranges(unsigned(g.links.size()),[&](Node first,Node last) {
-        for(Node n=first;n<last;++n) {
+    frontier();
+    if(lab && !lab->sites().empty()) {
+        // Only faces touching a sample at the start can exchange tracers.
+        // Use the same head/sill test as advection, including tied heads.
+        std::vector<Node> edges;
+        if(!full_scan_) {
+            for(auto& [i,inv]:lab->sites()) {
+                for(Node j=offset_[i];j<open_end_[i];++j) edges.push_back(incident_[j]);
+            }
+            std::sort(edges.begin(),edges.end());
+            edges.erase(std::unique(edges.begin(),edges.end()),edges.end());
+        }
+        for(auto n:full_scan_?front_:edges) {
+            const auto& edge=g.links[n];
+            const auto& a=scratch_[edge.a];const auto& b=scratch_[edge.b];
+            if(a.liquid<=0 || b.liquid<=0 || std::min(a.level,b.level)<=edge.sill+std::max(a.shift,b.shift)) continue;
+            const double f=-std::expm1(-.01*dt/(g.side*g.side));
+            const double sum=a.liquid+b.liquid;
+            lab->carry(edge.a,edge.b,f*b.liquid/sum);
+            lab->carry(edge.b,edge.a,f*a.liquid/sum);
+            lab->settle();
+        }
+    }
+    ranges(unsigned(front_.size()),[&](Node first,Node last) {
+        for(Node index=first;index<last;++index) {
+            const auto n=front_[index];
             auto& q=flux_[n]; q=0;
             const auto& l=g.links[n];
             if(!scratch_[l.a].liquid && !scratch_[l.b].liquid) continue;
@@ -304,7 +427,7 @@ void Hydrology::transport(double dt) {
             auto& v=scratch_[forward?l.b:l.a];
             const double sill=l.sill+std::max(u.shift,v.shift);
             const double drop=u.level-std::max(sill,v.level);
-            if(u.liquid<=0 || drop<=1.e-6) continue;
+            if(u.liquid<=0 || drop<=0) continue;
             const double aperture=std::min(u.level-sill,u.liquid/(g.rho*u.area));
             const double speed=std::sqrt(2*g.g*drop/(1+g.side/std::max(.01,aperture)));
             q=g.rho*std::min(.35*g.side*aperture*speed*dt,.25*drop*std::min(u.area,std::max(g.side*g.side,v.area)));
@@ -318,7 +441,7 @@ void Hydrology::transport(double dt) {
             if(!forward) q=-q;
         }
     });
-    for(Node n=0;n<g.links.size();++n) if(double q=flux_[n];q!=0) {
+    for(auto n:front_) if(double q=flux_[n];q!=0) {
         const auto& l=g.links[n];
         auto& u=scratch_[q>0?l.a:l.b];
         auto& v=scratch_[q>0?l.b:l.a];
@@ -337,13 +460,18 @@ void Hydrology::transport(double dt) {
         auto& u=scratch_[q>0?l.a:l.b];
         q/=std::max(u.donor,scratch_[q>0?l.b:l.a].receiver);
         u.out+=std::abs(q);
-        if(!data_.soil.stocks.empty()) {
-            soil_move_[l.a]={}; soil_move_[l.b]={};
-        }
     }
-    if(!data_.soil.stocks.empty()) for(Node i=0;i<scratch_.size();++i) {
-        const auto& u=scratch_[i];
-        if(u.out>0 || data_.clouds[g.basins[i].column].rain>0) erode(i,dt,std::min(u.out,.45*u.liquid));
+    if(!data_.soil.stocks.empty()) {
+        auto prepare=[&](Node first,Node last) {
+            for(Node i=first;i<last;++i) {
+                const auto& u=scratch_[i];
+                if(u.out || u.receiver) soil_move_[i]={};
+                if(u.out>0 || data_.clouds[g.basins[i].column].rain>0)
+                    erode(i,dt,std::min(u.out,.45*u.liquid));
+            }
+        };
+        if(scratch_.size()<8192) prepare(0,Node(scratch_.size()));
+        else ranges(unsigned(scratch_.size()),prepare);
     }
     changes_.clear();
     for(auto n:flowing_) {
@@ -355,14 +483,17 @@ void Hydrology::transport(double dt) {
         u.mass-=q; v.mass+=q;
         u.heat-=q*u.h; v.heat+=q*u.h;
         data_.ledger.moved+=q;
+        if(lab) lab->carry(from,to,q/u.liquid);
         if(!data_.soil.stocks.empty()) {
             const auto& s=data_.soil.stocks[from];
             auto& f=soil_move_[from]; auto& t=soil_move_[to];
+            const auto fraction=q/u.liquid;
             for(unsigned k=0;k<s.mobile.size();++k) {
-                const auto n=s.mobile[k]*(q/u.liquid);
+                const auto n=s.mobile[k]*fraction;
                 f.salt[k]-=n; t.salt[k]+=n;
-                if(k>=5) continue;
-                const auto m=s.suspended[k]*(q/u.liquid);
+            }
+            for(unsigned k=0;k<s.suspended.size();++k) {
+                const auto m=s.suspended[k]*fraction;
                 f.sediment[k]-=m; t.sediment[k]+=m;
             }
         }
@@ -378,6 +509,7 @@ void Hydrology::transport(double dt) {
             data_.pools[i].south+=l.south*(forward?q:-q)/dt;
         }
     }
+    if(lab) lab->settle();
     for(const auto& [id,d]:changes_) {
         auto& t=data_.tracers[id];
         for(unsigned k=0;k<t.mol.size();++k) t.mol[k]+=d.mol[k];
@@ -392,11 +524,8 @@ void Hydrology::transport(double dt) {
         }
         if(!data_.soil.stocks.empty()) {
             auto& s=data_.soil.stocks[i];
-            for(unsigned j=0;j<s.mobile.size();++j) {
-                s.mobile[j]+=soil_move_[i].salt[j];
-                if(j>=5) continue;
-                s.suspended[j]+=soil_move_[i].sediment[j];
-            }
+            for(unsigned j=0;j<s.mobile.size();++j) s.mobile[j]+=soil_move_[i].salt[j];
+            for(unsigned j=0;j<s.suspended.size();++j) s.suspended[j]+=soil_move_[i].sediment[j];
         }
         p.kg+=scratch_[i].mass; p.j+=scratch_[i].heat;
         ++counts_[unsigned(states_[i]=classify(i))];
@@ -511,7 +640,7 @@ void Hydrology::exchange(double dt,Atmosphere& a,Thermodynamics* t,double time) 
         data_.soil.evap+=w.soil_evap; data_.soil.drained+=w.drained; data_.soil.leached+=w.leached;
     }
 }
-void Hydrology::step(double dt,Atmosphere& air,Thermodynamics* t,double time) {
+void Hydrology::step(double dt,Atmosphere& air,Thermodynamics* t,double time,chemistry::bio::Lab* lab) {
     if(!graph_) return;
     if(!(dt>0 && dt<=water_period) || air.size()!=data_.clouds.size()) throw std::invalid_argument("hydrology interval");
     const auto start=std::chrono::steady_clock::now();
@@ -531,7 +660,9 @@ void Hydrology::step(double dt,Atmosphere& air,Thermodynamics* t,double time) {
     ground(dt);
     soil_ms_=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-before).count();
     auto start_flow=std::chrono::steady_clock::now();
-    transport(dt);
+    transport(dt,lab);
+    balance_sea(lab);
+    if(lab) lab->environment(*this,dt);
     auto finish_flow=std::chrono::steady_clock::now();
     invalidate();
     ++data_.ledger.updates;
@@ -542,7 +673,7 @@ void Hydrology::step(double dt,Atmosphere& air,Thermodynamics* t,double time) {
     profile_ms[2]+=std::chrono::duration<double,std::milli>(finish_flow-start_flow).count();
     profile_ms[3]+=ms_;
 }
-void Hydrology::tick(std::uint64_t tick,unsigned hz,Atmosphere& air,Thermodynamics& t) {
+void Hydrology::tick(std::uint64_t tick,unsigned hz,Atmosphere& air,Thermodynamics& t,chemistry::bio::Lab* lab) {
     const double dt=std::min(double(water_period),double(tick-ledger().last_tick)/hz);
     // A storm yielding over 36 mm/h is resolved twice per climate window.
     // Integrate the rates read by climate over both halves.
@@ -550,20 +681,24 @@ void Hydrology::tick(std::uint64_t tick,unsigned hz,Atmosphere& air,Thermodynami
     for(Node i=0;i<data_.clouds.size();++i)
         if(data_.clouds[i].kg>6.1*air.at(i).area) {storm=true; break;}
     if(storm && dt>5) {
-        step(dt*.5,air,&t,double(tick)/hz-dt*.75);
+        step(dt*.5,air,&t,double(tick)/hz-dt*.75,lab);
         previous_.resize(data_.pools.size()+data_.clouds.size());
         for(Node i=0;i<data_.pools.size();++i) previous_[i]=at(i).evaporated;
         for(Node i=0;i<data_.clouds.size();++i) previous_[i+data_.pools.size()]=data_.clouds[i].rain;
-        step(dt*.5,air,&t,double(tick)/hz-dt*.25);
+        step(dt*.5,air,&t,double(tick)/hz-dt*.25,lab);
         for(Node i=0;i<data_.pools.size();++i) data_.pools[i].evaporated=.5*(at(i).evaporated+previous_[i]);
         for(Node i=0;i<data_.clouds.size();++i) data_.clouds[i].rain=.5*(data_.clouds[i].rain+previous_[i+data_.pools.size()]);
         // Ledger updates count scheduler windows, soil steps count substeps.
         --data_.ledger.updates;
-    } else step(dt,air,&t,double(tick)/hz-dt*.5);
+    } else step(dt,air,&t,double(tick)/hz-dt*.5,lab);
     data_.ledger.last_tick=tick;
 }
 bool Hydrology::valid(const DrainageGraph& g,const WaterState& s) {
     if(s.pools.size()!=g.basins.size()) return false;
+    if(!(s.sampled_o2>=0 && std::isfinite(s.sampled_o2))) return false;
+    for(auto x:s.exchanged) if(!std::isfinite(x)) return false;
+    if(!physical(s.sampled.kg,s.sampled.j)) return false;
+    for(double n:s.sampled.salts) if(!(n>=0 && std::isfinite(n))) return false;
     for(Node i=0;i<s.pools.size();++i) {
         const auto& p=s.pools[i];
         if(!(physical(p.kg,p.j) && physical(p.soil,p.soil_j) && p.soil<=g.basins[i].pore_kg*(1+1e-12)
@@ -575,7 +710,7 @@ bool Hydrology::valid(const DrainageGraph& g,const WaterState& s) {
         for(unsigned k=0;k<t.mol.size();++k) {
             const auto* sp=chemistry::species(Ion(k));
             if(!(t.mol[k]>=0 && t.soil[k]>=0) ||
-               ((t.mol[k] || t.soil[k]) && (!sp || !(sp->phases&chemistry::aqueous)))) return false;
+               ((t.mol[k] || t.soil[k]) && k!=lactate_slot && k!=unsigned(Ion::oxygen) && (!sp || !(sp->phases&chemistry::aqueous)))) return false;
         }
     }
     const auto& l=s.ledger;

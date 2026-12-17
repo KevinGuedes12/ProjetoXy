@@ -127,6 +127,7 @@ func refresh(delta: float) -> void:
 		h.id,h.steps,h.ms,h.terrain,h.level,h.local_depth,h.area,h.volume,h.kelvin,h.liquid/1e3,h.ice/1e3,
 		h.east,h.south,h.soil/1e3,h.saturation*100,h.mol/h.liquid if h.liquid>0 else 0.0,
 		h.vapor/1e3,h.cloud/1e3,h.evap,h.rain]
-	balance.text = ("H₂O global %.5f Gt · bancada %.3f kg\nAr e água %.3f PJ · aporte %.3f MJ\nResíduos %.6f kg · %.3f J\nEvaporou %.2f t · condensou %.2f t\nChoveu %.2f t · infiltrou %.2f t\nEscoou %.2f t · entrada %.2f t") % [
+	balance.text = ("H₂O global %.5f Gt · bancada %.3f kg\nAr e água %.3f PJ · aporte %.3f MJ\nResíduos %.6f kg · %.3f J\nEvaporou %.2f t · condensou %.2f t\nChoveu %.2f t · infiltrou %.2f t\nEscoou %.2f t · entrada %.2f t\nSubsolo %.2f t · recarga %.2f t\nRetorno à superfície %.2f t") % [
 		h.mass/1e12,h.experiments,h.energy/1e15,h.input_j/1e6,h.mass_error,h.energy_error,
-		h.evaporated/1e3,h.condensed/1e3,h.rained/1e3,h.infiltrated/1e3,h.moved/1e3,h.input/1e3]
+		h.evaporated/1e3,h.condensed/1e3,h.rained/1e3,h.infiltrated/1e3,h.moved/1e3,h.input/1e3,
+		h.deep_kg/1e3,h.recharge_kg/1e3,h.springs_kg/1e3]

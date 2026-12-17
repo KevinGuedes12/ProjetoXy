@@ -146,7 +146,8 @@ Hydrology::Hydrology(const World* w,const Atmosphere& a,double gravity) {
     for(Node i=0;i<g.basins.size();++i) {
         auto& b=g.basins[i];
         g.profiles[i].finalize(b.area);
-        for(unsigned k=0;k<7;++k) data_.soil.stocks[i].solid[k]=g.profiles[i].reserve(k);
+        for(unsigned k=0;k<mineral_count;++k) data_.soil.stocks[i].solid[k]=g.profiles[i].reserve(k);
+        if(b.kind==WaterKind::ocean) g.ocean.push_back(i);
         g.catchments[b.column].push_back(i);
         auto first=g.beds.begin()+b.start;
         std::sort(first,first+b.cells);
@@ -170,6 +171,43 @@ Hydrology::Hydrology(const World* w,const Atmosphere& a,double gravity) {
         sum+=g.beds[i];
     }
     if(count%16==0) g.prefix.push_back(sum);
+    // A river's survey depth is relative to its incised bed. Fit the
+    // reach to its lowest actual dry bank without changing its volume.
+    std::vector<double> bank(g.basins.size(),1e30);
+    auto face=[&](Node i,Node j) {
+        auto k=owner[i];
+        if(g.basins[k].kind==WaterKind::river && raster.water[j]==WaterKind::dry)
+            bank[k]=std::min(bank[k],double(z[j]));
+    };
+    for(Node i=0;i<count;++i) if(raster.water[i]==WaterKind::river) {
+        if(i%width) face(i,i-1);
+        if((i+1)%width) face(i,i+1);
+        if(i>=Node(width)) face(i,i-width);
+        if(i+width<count) face(i,i+width);
+    }
+    g.layers.resize(g.basins.size());
+    for(Node id=0;id<g.basins.size();++id) {
+        auto& b=g.basins[id];
+        if(b.kind==WaterKind::river) {
+            double level;
+            g.flooded(id,b.initial_kg,level);
+            b.channel=std::max(b.channel,level-bank[id]);
+        }
+        if(cfg.strata.accounted_depth_m<=20 || cfg.strata.version<2) continue;
+        const CellCoord site{b.sink%width,b.sink/width};
+        const auto column=*w->column_at(site);
+        unsigned slot=0;
+        for(auto& l:column.layers) {
+            const double top=std::max(20.,column.surface_m-l.top_m);
+            const double end=std::min(100.,column.surface_m-l.bottom_m);
+            if(end<=top) continue;
+            const auto r=*w->stratum_at(site,(top+end)*.5);
+            const auto porosity=*find_material(l.material)->properties.porosity.value;
+            g.layers[id][slot++]={top,end,(end-top)*b.area*porosity*g.rho,
+                r.permeability_m2*g.rho*g.g/.001};
+            if(slot==2) break;
+        }
+    }
     // A link is an actual shared face. Retain the lowest saddle, never a diagonal.
     auto connect=[&](Node i,Node j,bool horizontal) {
         Node m=owner[i],n=owner[j];
@@ -198,6 +236,11 @@ Hydrology::Hydrology(const World* w,const Atmosphere& a,double gravity) {
     }
     g.links.resize(out);
     g.links.shrink_to_fit();
+    for(Node n=0;n<g.links.size();++n) {
+        const auto& e=g.links[n];
+        if(g.basins[e.a].kind==WaterKind::ocean && g.basins[e.b].kind==WaterKind::ocean)
+            g.marine.push_back(n);
+    }
     rebuild_activity();
 }
 }

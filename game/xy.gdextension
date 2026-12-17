@@ -5,4 +5,4 @@ compatibility_maximum = "4.8"
 reloadable = false
 
 [libraries]
-windows.x86_64 = "res://bin/xy_integration_0_14_3.dll"
+windows.x86_64 = "res://bin/xy_integration_0_15_3.dll"

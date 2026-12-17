@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(ProjetoXY VERSION 0.14.3 LANGUAGES CXX)
+project(ProjetoXY VERSION 0.15.3 LANGUAGES CXX)
 
 option(XY_BUILD_INTEGRATION "Build the Godot GDExtension" ON)
 option(XY_BUILD_TESTS "Build the engine tests" ON)
@@ -9,8 +9,8 @@ set(XY_VCPKG_PREFIX "${XY_TOOLS}/vcpkg/installed/x64-mingw-static" CACHE PATH "E
 
 add_library(xy_engine STATIC
     engine/chemistry/catalog.cpp
-    engine/chemistry/network.cpp
-    engine/environment/air.cpp engine/environment/water.cpp engine/environment/climate.cpp engine/environment/soil.cpp engine/environment/biomes.cpp engine/environment/habitat.cpp engine/environment/pixel_art.cpp engine/environment/drainage.cpp
+    engine/chemistry/network.cpp engine/chemistry/biocatalog.cpp engine/chemistry/biochemistry.cpp engine/chemistry/cells.cpp engine/chemistry/metabolism.cpp
+    engine/environment/air.cpp engine/environment/water.cpp engine/environment/climate.cpp engine/environment/soil.cpp engine/environment/biomes.cpp engine/environment/habitat.cpp engine/environment/pixel_art.cpp engine/environment/drainage.cpp engine/environment/frontier.cpp engine/environment/geochemistry.cpp
     engine/physics/solar.cpp
     engine/resources/estimator.cpp
     engine/resources/machine.cpp
@@ -55,7 +55,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     set_source_files_properties(engine/world/generation/terrain_generator.cpp engine/world/generation/geography.cpp
         engine/geology/strata.cpp
         PROPERTIES COMPILE_OPTIONS "-fwrapv;-ffp-contract=off")
-    set_source_files_properties(engine/chemistry/network.cpp engine/environment/air.cpp engine/environment/water.cpp engine/environment/climate.cpp engine/environment/soil.cpp engine/environment/biomes.cpp engine/environment/habitat.cpp engine/environment/pixel_art.cpp engine/environment/drainage.cpp engine/physics/solar.cpp engine/physics/thermodynamics.cpp PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+    set_source_files_properties(engine/chemistry/network.cpp engine/chemistry/biocatalog.cpp engine/chemistry/biochemistry.cpp engine/chemistry/cells.cpp engine/chemistry/metabolism.cpp engine/environment/air.cpp engine/environment/water.cpp engine/environment/climate.cpp engine/environment/soil.cpp engine/environment/biomes.cpp engine/environment/habitat.cpp engine/environment/pixel_art.cpp engine/environment/drainage.cpp engine/environment/frontier.cpp engine/environment/geochemistry.cpp engine/physics/solar.cpp engine/physics/thermodynamics.cpp PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
 endif()
 
 if(XY_BUILD_INTEGRATION)
@@ -86,6 +86,18 @@ if(XY_BUILD_INTEGRATION)
             "${mingw_bin}/libwinpthread-1.dll" "$<TARGET_FILE_DIR:xy_integration>")
 endif()
 
+add_executable(xy_metabench benchmarks/metabolism.cpp)
+target_link_libraries(xy_metabench PRIVATE xy_engine)
+add_executable(xy_cellbench benchmarks/cells.cpp)
+target_link_libraries(xy_cellbench PRIVATE xy_engine)
+add_executable(xy_biobench benchmarks/biochemistry.cpp)
+target_link_libraries(xy_biobench PRIVATE xy_engine)
+add_executable(xy_bio_idle benchmarks/bio_idle.cpp)
+target_link_libraries(xy_bio_idle PRIVATE xy_engine)
+add_executable(xy_survey benchmarks/survey.cpp)
+target_link_libraries(xy_survey PRIVATE xy_engine)
+add_executable(xy_annual benchmarks/annual.cpp)
+target_link_libraries(xy_annual PRIVATE xy_engine)
 add_executable(xy_headless benchmarks/headless.cpp)
 target_link_libraries(xy_headless PRIVATE xy_engine)
 
@@ -93,7 +105,7 @@ if(XY_BUILD_TESTS)
     enable_testing()
     find_package(GTest CONFIG REQUIRED PATHS "${XY_VCPKG_PREFIX}" NO_DEFAULT_PATH)
     add_executable(xy_tests tests/engine_tests.cpp tests/matter_tests.cpp tests/physics_tests.cpp tests/thermal_tests.cpp
-        tests/persistence_tests.cpp tests/chemistry_tests.cpp tests/solar_tests.cpp tests/air_tests.cpp tests/water_tests.cpp tests/climate_tests.cpp tests/soil_tests.cpp tests/biomes_tests.cpp tests/consolidation_tests.cpp tests/worlds_tests.cpp)
+        tests/persistence_tests.cpp tests/chemistry_tests.cpp tests/solar_tests.cpp tests/air_tests.cpp tests/water_tests.cpp tests/climate_tests.cpp tests/soil_tests.cpp tests/biomes_tests.cpp tests/consolidation_tests.cpp tests/worlds_tests.cpp tests/cycles_tests.cpp tests/biochemistry_tests.cpp tests/cell_tests.cpp tests/metabolism_tests.cpp)
     target_link_libraries(xy_tests PRIVATE xy_engine GTest::gtest_main unofficial::sqlite3::sqlite3)
     include(GoogleTest)
     gtest_discover_tests(xy_tests DISCOVERY_MODE PRE_TEST)

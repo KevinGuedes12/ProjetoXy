@@ -1,0 +1,22 @@
+ID	Via	Catalisador	ΔG7 kJ/mol	ΔH kJ/mol	Ea kJ/mol	kcat /s	pHótimo	e-	Condição	Estequiometria ν×ID
+1	Hidrólise de ATP	ATPase	-30.5	-20	42	40	7.2	0	catalisada	-1×162 -1×1 +1×161 +1×180 +1×13
+2	Síntese isolada de ATP	Síntese sem doador	30.5	20	42	40	7.2	0	bloqueada	-1×161 -1×180 -1×13 +1×162 +1×1
+3	Glicólise global	Conjunto glicolítico	-85	-42	51	12	7.2	4	catalisada	-1×10 -2×170 -2×161 -2×180 +2×190 +2×171 +2×162 +2×13 +2×1
+4	Fermentação láctica	Lactato desidrogenase	-25	-18	39	25	7	2	catalisada	-1×190 -1×171 -1×13 +1×192 +1×170
+5	Oxidação aeróbica de piruvato	Oxidação e captura agregadas	-1675	-1841	55	1.5	7.4	20	catalisada	-2×190 -5×3 -20×161 -20×180 -22×13 +6×6 +24×1 +20×162
+6	Síntese de ATP via NADH	Cadeia oxidativa agregada	-317	-400	50	6	7.4	4	catalisada	-2×171 -1×3 -4×161 -4×180 -6×13 +2×170 +4×162 +6×1
+7	Transferência de fosfato do PEP	Piruvato quinase	-31.4	-18	43	20	7.2	0	catalisada	-1×196 -1×161 -1×13 +1×190 +1×162
+8	Fosforilação da glicose	Hexoquinase	-16.7	-12	44	18	7	0	catalisada	-1×10 -1×162 +1×194 +1×161 +1×13
+9	Glicose-6-P em frutose-6-P	Fosfoglicose isomerase	1.7	3	34	24	7.1	0	catalisada	-1×194 +1×195
+10	Transferência NADH → NADPH	Transidrogenase	1	0	40	8	7	2	catalisada	-1×171 -1×172 +1×170 +1×173
+11	Montagem de fosfolipídio	Ativação e acilação agregadas	-40	-28	58	3	7.1	0	catalisada	-1×130 -2×131 -1×134 -1×13 -2×162 +1×135 +2×161 +2×180 +1×1
+12	Hidrólise de fosfolipídio	Hidrolases agregadas	-21	-12	45	4	7	0	catalisada	-1×135 -3×1 +1×130 +2×131 +1×134 +3×13
+13	Condensação sem ativação	Sem ativação	12	8	54	4	7	0	bloqueada	-2×100 +1×210 +1×1
+14	Ligação peptídica via ATP	Ligase modelo	-18.5	-12	54	5	7	0	catalisada	-2×100 -1×162 +1×210 +1×161 +1×180 +1×13
+15	Hidrólise peptídica	Dipeptidase	-12	-8	46	16	7	0	catalisada	-1×210 -1×1 +2×100
+16	Ligação fosfodiéster	Nucleotidiltransferase modelo	-26.8	-17	56	5	7.4	0	catalisada	-1×160 -1×162 +1×211 +1×181 +1×13
+17	Hidrólise de pApA	Fosfodiesterase	-15	-8	44	12	7	0	catalisada	-1×211 -1×1 +2×160 +1×13
+18	Hidrólise de pirofosfato	Pirofosfatase	-19.2	-15	36	32	7.2	0	catalisada	-1×181 -1×1 +2×180
+19	Hidrólise de maltose	Maltase	-15	-5	41	16	6.5	0	catalisada	-1×122 -1×1 +2×10
+20	Hidrólise de ADP	ADPase	-30.5	-20	45	12	7.1	0	catalisada	-1×161 -1×1 +1×160 +1×180 +1×13
+21	Oxidação de NADH	NADH oxidase	-439	-480	50	6	7.4	4	catalisada	-2×171 -1×3 -2×13 +2×170 +2×1

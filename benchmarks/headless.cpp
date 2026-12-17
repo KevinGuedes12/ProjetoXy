@@ -9,6 +9,24 @@ static void report(const Simulation& s) {
     const auto& h=s.water();
     const auto& g=h.graph();
     auto budget=h.totals(s.air());
+    double connected=0,river_max=0; unsigned pierced=0; env::Node worst=0;
+    std::vector<double> stage(g.basins.size());
+    for(env::Node i=0;i<g.basins.size();++i) {
+        auto& b=g.basins[i];
+        stage[i]=h.read(i).level-b.channel;
+    }
+    for(auto& e:g.links) {
+        auto u=stage[e.a]>stage[e.b]?e.a:e.b,v=u==e.a?e.b:e.a;
+        auto& a=g.basins[u];auto& b=g.basins[v];
+        if(a.kind==WaterKind::river && b.kind==WaterKind::dry && stage[u]>e.sill+1e-9) {
+            ++pierced;river_max=std::max(river_max,stage[u]-e.sill);
+        }
+        if(a.kind==WaterKind::ocean && b.kind==WaterKind::ocean && stage[v]>e.sill &&
+            h.read(u).ice==0 && h.read(v).ice==0) {
+            const auto diff=stage[u]+h.soil(u).change-stage[v]-h.soil(v).change;
+            connected=std::max(connected,std::abs(diff));
+        }
+    }
     double area[4]{},kg[4]{},film=0,max_depth=0,sea=0;
     env::Node wet=0,peak=0;
     double sea_abs=0,marine_outliers=0;
@@ -26,11 +44,28 @@ static void report(const Simulation& s) {
             if(p.kg<.01*g.rho*a) film+=a;
         }
         if(b.kind==WaterKind::ocean) {
+            if(std::abs(level)>sea) worst=i;
             sea=std::max(sea,std::abs(level));
             sea_abs+=a*std::abs(level);
             if(std::abs(level)>1) marine_outliers+=a;
         }
     }
+    if(g.width==4096) {
+        auto id=g.index({2888,952});
+        unsigned faces=0,open=0,barriers=0;
+        for(auto n:g.marine) {
+            auto& e=g.links[n];
+            if(e.a!=worst && e.b!=worst) continue;
+            auto other=e.a==worst?e.b:e.a;
+            ++faces;
+            if(h.read(other).ice>0) ++barriers;
+            else if(std::min(stage[worst],stage[other])>e.sill) ++open;
+        }
+        std::cout<<"sea_faces="<<faces<<" open="<<open<<" ice_neighbors="<<barriers<<" valley_kg="<<h.at(id).kg<<" depth="<<stage[id]-g.basins[id].bottom
+            <<" sea_node="<<worst<<" sea_head="<<stage[worst]<<" sea_ice="<<h.read(worst).ice
+            <<" sea_kg="<<h.at(worst).kg<<" gap="<<connected<<" banks="<<pierced<<" excess="<<river_max<<" ";
+    }
+    std::cout<<"edges="<<h.processed_links()<<" total="<<h.considered_links()<<" marine="<<h.marine_links()<<" ";
     const auto counts=h.census();
     std::cout<<"sleep="<<counts[0]<<" stable="<<counts[1]<<" active="<<counts[2]<<" critical="<<counts[3]<<" ";
     std::cout<<std::setprecision(12)<<"tick="<<s.clock().state().ticks<<" wet="<<wet<<" new_m2="<<area[0]
@@ -56,7 +91,7 @@ int main(int argc,char** argv) {
         auto id=g.index(pos);
         auto& b=g.basins[id];
         std::cout<<"probe="<<pos.x<<","<<pos.y<<" basin="<<id<<" bottom="<<b.bottom
-                 <<" spill="<<site->drainage_elevation<<" cells="<<b.cells<<" kind="<<unsigned(b.kind)<<"\n";
+                 <<" storage_kg="<<g.capacity(id,site->drainage_elevation)<<" spill="<<site->drainage_elevation<<" cells="<<b.cells<<" kind="<<unsigned(b.kind)<<"\n";
         for(auto& e:g.links) if(e.a==id || e.b==id) {
             auto j=e.a==id?e.b:e.a;
             auto& other=g.basins[j];

@@ -30,8 +30,8 @@ Estimate ResourceEstimator::predict(const WorldConfig& c,const Machine& h,Option
     const double raster=n*(sizeof(float)+2*sizeof(std::uint8_t)+2*sizeof(Material)+sizeof(std::uint16_t)+
         sizeof(FlowDir)+sizeof(WaterKind)+sizeof(CoverCentimetres));
     const double fields=regional*sizeof(RegionalGeology::Node)+tiles(16)*sizeof(EnvironmentSample);
-    const double graph=n*(sizeof(Node)+sizeof(float)+sizeof(double))+e.links*sizeof(Pass)
-        +e.basins*(sizeof(Basin)+sizeof(SoilProfile)+sizeof(StorageSegment)+sizeof(SurfaceWater::Stage));
+    const double graph=n*(sizeof(Node)+sizeof(float)+sizeof(double))+e.links*(sizeof(Pass)+2*sizeof(Node))
+        +e.basins*(sizeof(Basin)+2*sizeof(PorousLayer)+sizeof(SoilProfile)+sizeof(StorageSegment)+sizeof(SurfaceWater::Stage));
     const double state=e.columns*(sizeof(AirColumn)+sizeof(Weather)+sizeof(Cloud)+sizeof(Patch)+4*sizeof(Period))
         +e.basins*(sizeof(SoilStore)+sizeof(Pool)+sizeof(WaterWindow));
     const double active=std::min(4.,e.chunks)*std::min(n,double(g.chunk_side)*g.chunk_side)*2*sizeof(Reservoir)

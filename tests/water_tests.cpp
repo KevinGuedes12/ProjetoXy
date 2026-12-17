@@ -40,6 +40,54 @@ void conserved(const Hydrology& h,const Atmosphere& a,double tolerance=1e-11) {
     EXPECT_LT(std::abs(r.error_j),tolerance*std::abs(r.energy));
     EXPECT_TRUE(Hydrology::valid(h.graph(),h.state()));
 }
+TEST(Bio, PassiveDispersionWithoutFlow) {
+    for(double threshold:{0.,15.}) {
+        Slope s(threshold,0,0);
+        chemistry::bio::Lab lab;
+        using namespace chemistry::bio;
+        auto v=lab.create(1,298.15,7);
+        for(unsigned i:{0u,1u}) ASSERT_TRUE(s.h.add(i,6400000,293.15));
+        ASSERT_TRUE(lab.add(v,glucose,.01));
+        ASSERT_TRUE(lab.deposit(v,0,glucose,.01,s.h));
+        lab.run(true);
+        lab.environment(s.h,10);
+        s.h.step(10,s.a,nullptr,0,&lab);
+        EXPECT_NEAR(s.h.ledger().moved,0,1e-8);
+        if(threshold==0.) EXPECT_GT(amount(lab.sites().at(1),glucose),0.);
+        else EXPECT_FALSE(lab.sites().contains(1));
+        EXPECT_TRUE(lab.valid(2));
+    }
+}
+TEST(Bio, HydraulicAliquotsDoNotFeedNaturalReservoirs) {
+    Slope s,reference;
+    chemistry::bio::Lab lab;
+    using namespace chemistry::bio;
+    auto v=lab.create(1,298.15,7);
+    for(auto sim:{&s,&reference}) ASSERT_TRUE(sim->h.add(0,6400000,293.15));
+    ASSERT_TRUE(lab.add(v,maltose,.01));
+    ASSERT_TRUE(lab.add(v,dppc,15));
+    ASSERT_TRUE(lab.deposit(v,0,maltose,.01,s.h));
+    ASSERT_TRUE(lab.deposit(v,0,dppc,15,s.h));
+    ASSERT_FALSE(lab.deposit(v,0,maltose,.01,s.h));
+    lab.run(true);
+    lab.environment(s.h,10);
+    EXPECT_GT(lab.degraded(),0);
+    const auto& src=lab.sites().at(0);
+    EXPECT_GT(amount(src,glucose),0);
+    for(auto& x:src) if(x.id==dppc) {
+        EXPECT_GT(x.adsorbed,0);
+        EXPECT_GT(x.solid,0);
+        EXPECT_LT(x.mol,10);
+    }
+    s.h.step(10,s.a,nullptr,0,&lab);
+    reference.h.step(10,reference.a);
+    EXPECT_EQ(s.h.state(),reference.h.state());
+    EXPECT_GT(amount(lab.sites().at(1),maltose),0);
+    auto audit=lab.audit();
+    EXPECT_NEAR(audit.max_error,0,1e-10);
+    EXPECT_NEAR(audit.mass_error,0,1e-12);
+    EXPECT_TRUE(lab.valid(2));
+}
 TEST(Water, RunsDownhillCarriesEnergyAndIonsAndCannotCrossRidge) {
     Slope s;
     ASSERT_TRUE(s.h.add(0,6400000,293.15));
@@ -368,7 +416,7 @@ TEST(Water, ThreeDaysClosedCycle) {
     EXPECT_EQ(h.ledger().updates,25920);
     EXPECT_GT(h.ledger().rain,0);
     EXPECT_GT(h.ledger().evap,0);
-    for(unsigned k=0;k<vapor;++k) EXPECT_NEAR(gas.kg[k],s.air().totals().kg[k],gas.kg[k]*1e-10);
+    for(unsigned k=0;k<vapor;++k) EXPECT_NEAR(gas.kg[k],s.air().totals().kg[k]+h.dissolved_gases()[k],gas.kg[k]*1e-10);
 }
 }
 }

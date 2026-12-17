@@ -1,0 +1,47 @@
+0.14.4 · xy_bio_idle
+sample=0 seconds=0.152778 tps=2.82764e+06 ram=9.51953 water=5.18021e+08 energy=2.01794e+16
+sample=1 seconds=0.152242 tps=2.83758e+06 ram=9.57031 water=5.18021e+08 energy=2.01794e+16
+sample=2 seconds=0.14524 tps=2.97438e+06 ram=9.70703 water=5.18021e+08 energy=2.01794e+16
+sample=3 seconds=0.14186 tps=3.04525e+06 ram=9.80859 water=5.18021e+08 energy=2.01794e+16
+sample=4 seconds=0.158722 tps=2.72173e+06 ram=9.83203 water=5.18021e+08 energy=2.01794e+16
+sample=5 seconds=0.159098 tps=2.71531e+06 ram=9.85547 water=5.18021e+08 energy=2.01794e+16
+sample=6 seconds=0.162973 tps=2.65075e+06 ram=9.87109 water=5.18021e+08 energy=2.01794e+16
+
+0.15.1 · série 1 · xy_bio_idle e xy_biobench em processos distintos
+sample=0 seconds=0.161153 tps=2.68068e+06 ram=9.52344 water=5.18021e+08 energy=2.01794e+16
+sample=1 seconds=0.156984 tps=2.75188e+06 ram=9.57422 water=5.18021e+08 energy=2.01794e+16
+sample=2 seconds=0.151378 tps=2.85379e+06 ram=9.71094 water=5.18021e+08 energy=2.01794e+16
+sample=3 seconds=0.159368 tps=2.71071e+06 ram=9.72656 water=5.18021e+08 energy=2.01794e+16
+sample=4 seconds=0.154516 tps=2.79582e+06 ram=9.75 water=5.18021e+08 energy=2.01794e+16
+sample=5 seconds=0.150517 tps=2.8701e+06 ram=9.76172 water=5.18021e+08 energy=2.01794e+16
+sample=6 seconds=0.146662 tps=2.94554e+06 ram=9.77734 water=5.18021e+08 energy=2.01794e+16
+active=100 median_ms=0.155 min=0.1543 max=0.1646 rss_MiB=7.0625 delta=0.21875 ATP=0.0796112 valid=1
+active=1000 median_ms=1.6398 min=1.6313 max=1.6638 rss_MiB=7.8125 delta=0.945312 ATP=0.804006 valid=1
+active=10000 median_ms=17.6855 min=17.0005 max=18.9686 rss_MiB=14.9688 delta=8.11719 ATP=8.04796 valid=1
+active=100000 median_ms=156.12 min=143.317 max=167.057 rss_MiB=76.707 delta=69.8555 ATP=80.4875 valid=1
+
+0.15.1 · série 2 · xy_bio_idle e xy_biobench em processos distintos
+sample=0 seconds=0.150822 tps=2.86431e+06 ram=9.50391 water=5.18021e+08 energy=2.01794e+16
+sample=1 seconds=0.147577 tps=2.92729e+06 ram=9.54297 water=5.18021e+08 energy=2.01794e+16
+sample=2 seconds=0.142477 tps=3.03206e+06 ram=9.68359 water=5.18021e+08 energy=2.01794e+16
+sample=3 seconds=0.14041 tps=3.0767e+06 ram=9.70312 water=5.18021e+08 energy=2.01794e+16
+sample=4 seconds=0.135016 tps=3.19961e+06 ram=9.73828 water=5.18021e+08 energy=2.01794e+16
+sample=5 seconds=0.14625 tps=2.95384e+06 ram=9.73828 water=5.18021e+08 energy=2.01794e+16
+sample=6 seconds=0.167992 tps=2.57155e+06 ram=9.74219 water=5.18021e+08 energy=2.01794e+16
+active=100 median_ms=0.1731 min=0.1724 max=0.182 rss_MiB=7.06641 delta=0.21875 ATP=0.0796112 valid=1
+active=1000 median_ms=1.7645 min=1.7384 max=1.8224 rss_MiB=7.78516 delta=0.945312 ATP=0.804006 valid=1
+active=10000 median_ms=17.2919 min=16.8693 max=18.9189 rss_MiB=14.9492 delta=8.09766 ATP=8.04796 valid=1
+active=100000 median_ms=159.056 min=145.146 max=162.655 rss_MiB=76.6641 delta=69.8203 ATP=80.4875 valid=1
+
+0.15.1 · série 3 · xy_bio_idle e xy_biobench em processos distintos
+sample=0 seconds=0.14598 tps=2.95931e+06 ram=9.51172 water=5.18021e+08 energy=2.01794e+16
+sample=1 seconds=0.143346 tps=3.01368e+06 ram=9.5625 water=5.18021e+08 energy=2.01794e+16
+sample=2 seconds=0.137894 tps=3.13285e+06 ram=9.69922 water=5.18021e+08 energy=2.01794e+16
+sample=3 seconds=0.134552 tps=3.21065e+06 ram=9.70312 water=5.18021e+08 energy=2.01794e+16
+sample=4 seconds=0.132921 tps=3.25005e+06 ram=9.72266 water=5.18021e+08 energy=2.01794e+16
+sample=5 seconds=0.133012 tps=3.24782e+06 ram=9.73828 water=5.18021e+08 energy=2.01794e+16
+sample=6 seconds=0.12734 tps=3.39248e+06 ram=9.75781 water=5.18021e+08 energy=2.01794e+16
+active=100 median_ms=0.1428 min=0.1424 max=0.1447 rss_MiB=7.07422 delta=0.21875 ATP=0.0796112 valid=1
+active=1000 median_ms=1.5486 min=1.5399 max=1.8045 rss_MiB=7.80469 delta=0.945312 ATP=0.804006 valid=1
+active=10000 median_ms=16.0715 min=15.6238 max=16.3407 rss_MiB=14.9688 delta=8.10156 ATP=8.04796 valid=1
+active=100000 median_ms=140.252 min=134.935 max=152.086 rss_MiB=76.6602 delta=69.8125 ATP=80.4875 valid=1

@@ -1,0 +1,380 @@
+CTest · core-release
+        Start   1: Cell.IsotonicHypotonicHypertonic
+  1/177 Test   #1: Cell.IsotonicHypotonicHypertonic .............................................   Passed    0.02 sec
+        Start   2: Cell.PressureRuptureReturnsEverythingOnce
+  2/177 Test   #2: Cell.PressureRuptureReturnsEverythingOnce ....................................   Passed    0.02 sec
+        Start   3: Cell.PassiveAndFacilitated
+  3/177 Test   #3: Cell.PassiveAndFacilitated ...................................................   Passed    0.03 sec
+        Start   4: Cell.NernstAndElectricalWork
+  4/177 Test   #4: Cell.NernstAndElectricalWork .................................................   Passed    0.02 sec
+        Start   5: Cell.PrimaryAndSecondaryEnergyGates
+  5/177 Test   #5: Cell.PrimaryAndSecondaryEnergyGates ..........................................   Passed    0.02 sec
+        Start   6: Cell.PhosphateFastPathMatchesGeochemistry
+  6/177 Test   #6: Cell.PhosphateFastPathMatchesGeochemistry ....................................   Passed    0.02 sec
+        Start   7: Cell.PhosphateBufferAndCounterions
+  7/177 Test   #7: Cell.PhosphateBufferAndCounterions ...........................................   Passed    0.02 sec
+        Start   8: Cell.LipidGrowthDamageAndThermalRupture
+  8/177 Test   #8: Cell.LipidGrowthDamageAndThermalRupture ......................................   Passed    0.02 sec
+        Start   9: Cell.MembraneRespondsToChemicalAndDehydrationStress
+  9/177 Test   #9: Cell.MembraneRespondsToChemicalAndDehydrationStress ..........................   Passed    0.03 sec
+        Start  10: Cell.CompetitionCannotOverdraw
+ 10/177 Test  #10: Cell.CompetitionCannotOverdraw ...............................................   Passed    0.03 sec
+        Start  11: Cell.WorkersSleepAndWakeMatchFixedStep
+ 11/177 Test  #11: Cell.WorkersSleepAndWakeMatchFixedStep .......................................   Passed    0.08 sec
+        Start  12: Cell.NativeAliquotsOldSaveAndReplay
+ 12/177 Test  #12: Cell.NativeAliquotsOldSaveAndReplay ..........................................   Passed    0.08 sec
+        Start  13: Bio.CatalogAndStoichiometry
+ 13/177 Test  #13: Bio.CatalogAndStoichiometry ..................................................   Passed    0.03 sec
+        Start  14: Bio.BufferBoundariesSurviveFractionalVolumes
+ 14/177 Test  #14: Bio.BufferBoundariesSurviveFractionalVolumes .................................   Passed    0.03 sec
+        Start  15: Bio.AllPathsAndBalances
+ 15/177 Test  #15: Bio.AllPathsAndBalances ......................................................   Passed    0.03 sec
+        Start  16: Bio.CatalystAffectsRateButNotGibbsOrEndPoint
+ 16/177 Test  #16: Bio.CatalystAffectsRateButNotGibbsOrEndPoint .................................   Passed    0.04 sec
+        Start  17: Bio.TransferFromLegacyChemistryIsDebitedOnce
+ 17/177 Test  #17: Bio.TransferFromLegacyChemistryIsDebitedOnce .................................   Passed    0.03 sec
+        Start  18: Bio.AnoxicNetworkAndExplicitOxygenGate
+ 18/177 Test  #18: Bio.AnoxicNetworkAndExplicitOxygenGate .......................................   Passed    0.03 sec
+        Start  19: Bio.SelectiveElectrochemicalExchange
+ 19/177 Test  #19: Bio.SelectiveElectrochemicalExchange .........................................   Passed    0.03 sec
+        Start  20: Bio.MigrationThermalAndTurboReplay
+ 20/177 Test  #20: Bio.MigrationThermalAndTurboReplay ...........................................   Passed    0.08 sec
+        Start  21: Bio.PassiveDispersionWithoutFlow
+ 21/177 Test  #21: Bio.PassiveDispersionWithoutFlow .............................................   Passed    0.03 sec
+        Start  22: Bio.HydraulicAliquotsDoNotFeedNaturalReservoirs
+ 22/177 Test  #22: Bio.HydraulicAliquotsDoNotFeedNaturalReservoirs ..............................   Passed    0.03 sec
+        Start  23: Cycles.ChargeBalanceTemperatureCarbonAndPhosphate
+ 23/177 Test  #23: Cycles.ChargeBalanceTemperatureCarbonAndPhosphate ............................   Passed    0.03 sec
+        Start  24: Cycles.MineralRindNeverUnlocksBuriedRock
+ 24/177 Test  #24: Cycles.MineralRindNeverUnlocksBuriedRock .....................................   Passed    0.03 sec
+        Start  25: Cycles.WeatheringAdsorptionHenryRechargeSpringsAndMass
+ 25/177 Test  #25: Cycles.WeatheringAdsorptionHenryRechargeSpringsAndMass .......................   Passed    0.03 sec
+        Start  26: Cycles.SealedBedAndOutgassingHaveFiniteSources
+ 26/177 Test  #26: Cycles.SealedBedAndOutgassingHaveFiniteSources ...............................   Passed    0.03 sec
+        Start  27: Cycles.MarineEquilibriumConservesAndRespectsSills
+ 27/177 Test  #27: Cycles.MarineEquilibriumConservesAndRespectsSills ............................   Passed    0.03 sec
+        Start  28: Cycles.SparseAndFullTraversalAgreeBitForBitWithParallelWakeups
+ 28/177 Test  #28: Cycles.SparseAndFullTraversalAgreeBitForBitWithParallelWakeups ...............   Passed    0.29 sec
+        Start  29: Cycles.ResumeWithActiveAquiferAndOlder143Snapshot
+ 29/177 Test  #29: Cycles.ResumeWithActiveAquiferAndOlder143Snapshot ............................   Passed    0.33 sec
+        Start  30: Cycles.ChemicalHistoryIsIndependentOfTemperatureAndOtherBasins
+ 30/177 Test  #30: Cycles.ChemicalHistoryIsIndependentOfTemperatureAndOtherBasins ...............   Passed    0.02 sec
+        Start  31: DynamicWorld.LimitsBeforeAllocationAndPartialChunks
+ 31/177 Test  #31: DynamicWorld.LimitsBeforeAllocationAndPartialChunks ..........................   Passed    0.02 sec
+        Start  32: DynamicWorld.AllPresetsAndDepthsAreBounded
+ 32/177 Test  #32: DynamicWorld.AllPresetsAndDepthsAreBounded ...................................   Passed    0.02 sec
+        Start  33: DynamicWorld.DeepGeologyIgnoresTilingAndConservesEveryMaterial
+ 33/177 Test  #33: DynamicWorld.DeepGeologyIgnoresTilingAndConservesEveryMaterial ...............   Passed    0.03 sec
+        Start  34: DynamicWorld.NoDeepMassInActiveSoilAndSameWaterAfterTicks
+ 34/177 Test  #34: DynamicWorld.NoDeepMassInActiveSoilAndSameWaterAfterTicks ....................   Passed    0.03 sec
+        Start  35: DynamicWorld.SparsePermeabilityAndClockRoundTrip
+ 35/177 Test  #35: DynamicWorld.SparsePermeabilityAndClockRoundTrip .............................   Passed    0.04 sec
+        Start  36: DynamicWorld.Existing142RemainsTwentyMetresAndOriginalUnchanged
+ 36/177 Test  #36: DynamicWorld.Existing142RemainsTwentyMetresAndOriginalUnchanged ..............   Passed    0.06 sec
+        Start  37: Estimator.RiskMemorySharingAndResidentWorld
+ 37/177 Test  #37: Estimator.RiskMemorySharingAndResidentWorld ..................................   Passed    0.02 sec
+        Start  38: Estimator.SQLiteSeparatesSyntheticHardwareAndUnrelatedSizes
+ 38/177 Test  #38: Estimator.SQLiteSeparatesSyntheticHardwareAndUnrelatedSizes ..................   Passed    0.04 sec
+        Start  39: Audit.MigrationFrom141AndResumeWithNewScale
+ 39/177 Test  #39: Audit.MigrationFrom141AndResumeWithNewScale ..................................   Passed    0.04 sec
+        Start  40: Audit.AgendaPriorityTurboAndCheckpoint
+ 40/177 Test  #40: Audit.AgendaPriorityTurboAndCheckpoint .......................................   Passed    0.04 sec
+        Start  41: Audit.EmptyTickJumpAndParallelHydrologyMatchTickReference
+ 41/177 Test  #41: Audit.EmptyTickJumpAndParallelHydrologyMatchTickReference ....................   Passed    0.46 sec
+        Start  42: Audit.SixRatesSameEnvironmentalTrajectory
+ 42/177 Test  #42: Audit.SixRatesSameEnvironmentalTrajectory ....................................   Passed    0.03 sec
+        Start  43: Audit.PersistentWetAndDryWindows
+ 43/177 Test  #43: Audit.PersistentWetAndDryWindows .............................................   Passed    0.02 sec
+        Start  44: Audit.AppearanceUsesWaterInventoryAndIce
+ 44/177 Test  #44: Audit.AppearanceUsesWaterInventoryAndIce .....................................   Passed    0.02 sec
+        Start  45: Audit.ProfilesUnknownAndIndependentLimits
+ 45/177 Test  #45: Audit.ProfilesUnknownAndIndependentLimits ....................................   Passed    0.02 sec
+        Start  46: Audit.ClayWeatheringAndBufferedPh
+ 46/177 Test  #46: Audit.ClayWeatheringAndBufferedPh ............................................   Passed    0.02 sec
+        Start  47: Audit.MigrationFromFourteenAndResume
+ 47/177 Test  #47: Audit.MigrationFromFourteenAndResume .........................................   Passed    0.02 sec
+        Start  48: Biomes.ControlledHabitats
+ 48/177 Test  #48: Biomes.ControlledHabitats ....................................................   Passed    0.02 sec
+        Start  49: Biomes.NoInstantForest
+ 49/177 Test  #49: Biomes.NoInstantForest .......................................................   Passed    0.02 sec
+        Start  50: Biomes.FourChunksEqualWholeImageAndLeavePhysicsUntouched
+ 50/177 Test  #50: Biomes.FourChunksEqualWholeImageAndLeavePhysicsUntouched .....................   Passed    0.18 sec
+        Start  51: Biomes.PhysicalWeekOrFullYear
+ 51/177 Test  #51: Biomes.PhysicalWeekOrFullYear ................................................   Passed    0.22 sec
+        Start  52: Biomes.MigratesSoilAndResumesMidVote
+ 52/177 Test  #52: Biomes.MigratesSoilAndResumesMidVote .........................................   Passed    0.05 sec
+        Start  53: Soil.WaterIonProductAndApplicability
+ 53/177 Test  #53: Soil.WaterIonProductAndApplicability .........................................   Passed    0.02 sec
+        Start  54: Soil.CalciteDissolvesReprecipitatesAndNeverExceedsInventory
+ 54/177 Test  #54: Soil.CalciteDissolvesReprecipitatesAndNeverExceedsInventory ..................   Passed    0.02 sec
+        Start  55: Soil.RetentionDrainageNutrientsSedimentAndEnergyConserve
+ 55/177 Test  #55: Soil.RetentionDrainageNutrientsSedimentAndEnergyConserve .....................   Passed    0.02 sec
+        Start  56: Soil.OriginalGeologyAndUnknownFractionAcrossSeeds
+ 56/177 Test  #56: Soil.OriginalGeologyAndUnknownFractionAcrossSeeds ............................   Passed    0.03 sec
+        Start  57: Soil.LegacyClimateAndNewMineralRecordsResumeExactly
+ 57/177 Test  #57: Soil.LegacyClimateAndNewMineralRecordsResumeExactly ..........................   Passed    0.04 sec
+        Start  58: Climate.GreyLayerBothStreamsAndCloudFromExistingStock
+ 58/177 Test  #58: Climate.GreyLayerBothStreamsAndCloudFromExistingStock ........................   Passed    0.02 sec
+        Start  59: Climate.ThermalCirculationRestAndOrography
+ 59/177 Test  #59: Climate.ThermalCirculationRestAndOrography ...................................   Passed    0.02 sec
+        Start  60: Climate.EmptyHistoryObservedExtremesAndEnergyAcrossSeeds
+ 60/177 Test  #60: Climate.EmptyHistoryObservedExtremesAndEnergyAcrossSeeds .....................   Passed    0.07 sec
+        Start  61: Climate.MigratesElevenAndRestoresMidWindow
+ 61/177 Test  #61: Climate.MigratesElevenAndRestoresMidWindow ...................................   Passed    0.04 sec
+        Start  62: Water.RunsDownhillCarriesEnergyAndIonsAndCannotCrossRidge
+ 62/177 Test  #62: Water.RunsDownhillCarriesEnergyAndIonsAndCannotCrossRidge ....................   Passed    0.02 sec
+        Start  63: Water.NoFlowAtRestAndFiniteOutflowWithManyPasses
+ 63/177 Test  #63: Water.NoFlowAtRestAndFiniteOutflowWithManyPasses .............................   Passed    0.02 sec
+        Start  64: Water.EvaporationAtAmbientTemperatureAndLatentHeatThenRain
+ 64/177 Test  #64: Water.EvaporationAtAmbientTemperatureAndLatentHeatThenRain ...................   Passed    0.02 sec
+        Start  65: Water.SoilPoreCapacityLimitsMassAndPreservesDissolvedElements
+ 65/177 Test  #65: Water.SoilPoreCapacityLimitsMassAndPreservesDissolvedElements ................   Passed    0.02 sec
+        Start  66: Water.PartialFreezeThawAndThermalVesselTransfer
+ 66/177 Test  #66: Water.PartialFreezeThawAndThermalVesselTransfer ..............................   Passed    0.02 sec
+        Start  67: Water.GeographyOwnsNoSecondStockAndStorageCurveFollowsTerrain
+ 67/177 Test  #67: Water.GeographyOwnsNoSecondStockAndStorageCurveFollowsTerrain ................   Passed    0.04 sec
+        Start  68: Water.SamePhysicsAtDifferentFrameRatesAndSpeeds
+ 68/177 Test  #68: Water.SamePhysicsAtDifferentFrameRatesAndSpeeds ..............................   Passed    0.02 sec
+        Start  69: Water.RealNineAndTenMigrationContinuousWithRainAndSolutes
+ 69/177 Test  #69: Water.RealNineAndTenMigrationContinuousWithRainAndSolutes ....................   Passed    0.05 sec
+        Start  70: Water.RainWakesDryBasinAndStormRefinesFluxes
+ 70/177 Test  #70: Water.RainWakesDryBasinAndStormRefinesFluxes .................................   Passed    0.02 sec
+        Start  71: Water.DrySleepRainAndNeighbourTransfersWake
+ 71/177 Test  #71: Water.DrySleepRainAndNeighbourTransfersWake ..................................   Passed    0.02 sec
+        Start  72: Water.ClosedLakeAndOceanStayLevel
+ 72/177 Test  #72: Water.ClosedLakeAndOceanStayLevel ............................................   Passed    0.02 sec
+        Start  73: Water.IrregularBottomInvertsStorageCurveWithoutOverflow
+ 73/177 Test  #73: Water.IrregularBottomInvertsStorageCurveWithoutOverflow ......................   Passed    0.02 sec
+        Start  74: Water.SymmetricPassesNoDirectionalDriftOrReceiverOvershoot
+ 74/177 Test  #74: Water.SymmetricPassesNoDirectionalDriftOrReceiverOvershoot ...................   Passed    0.02 sec
+        Start  75: Water.ChannelAtBankfullIsNotAPerchedReservoir
+ 75/177 Test  #75: Water.ChannelAtBankfullIsNotAPerchedReservoir ................................   Passed    0.02 sec
+        Start  76: Water.HotFilmReturnsSteamAndItsEnthalpyToAir
+ 76/177 Test  #76: Water.HotFilmReturnsSteamAndItsEnthalpyToAir .................................   Passed    0.02 sec
+        Start  77: Water.RejectsUnbalancedInventoryBeforePublishing
+ 77/177 Test  #77: Water.RejectsUnbalancedInventoryBeforePublishing .............................   Passed    0.02 sec
+        Start  78: Water.ThreeDaysClosedCycle
+ 78/177 Test  #78: Water.ThreeDaysClosedCycle ...................................................   Passed    3.05 sec
+        Start  79: Air.PressureShockMatchesTwoHalfSteps
+ 79/177 Test  #79: Air.PressureShockMatchesTwoHalfSteps .........................................   Passed    0.02 sec
+        Start  80: Air.IdealGasDaltonAndDensity
+ 80/177 Test  #80: Air.IdealGasDaltonAndDensity .................................................   Passed    0.02 sec
+        Start  81: Air.HumidityAndSaturation
+ 81/177 Test  #81: Air.HumidityAndSaturation ....................................................   Passed    0.02 sec
+        Start  82: Air.HydrostaticRestAndUniformComposition
+ 82/177 Test  #82: Air.HydrostaticRestAndUniformComposition .....................................   Passed    0.04 sec
+        Start  83: Air.IsobaricDiffusionAndHeat
+ 83/177 Test  #83: Air.IsobaricDiffusionAndHeat .................................................   Passed    0.02 sec
+        Start  84: Air.PressureTransportIsConservativeAndStable
+ 84/177 Test  #84: Air.PressureTransportIsConservativeAndStable .................................   Passed    0.02 sec
+        Start  85: Air.ContactWithActiveSurfacesBalancesBothDirections
+ 85/177 Test  #85: Air.ContactWithActiveSurfacesBalancesBothDirections ..........................   Passed    0.02 sec
+        Start  86: Air.MigratesNineAndRestoresChangedCompositionExactly
+ 86/177 Test  #86: Air.MigratesNineAndRestoresChangedCompositionExactly .........................   Passed    0.03 sec
+        Start  87: Astronomy.CalendarAndInertialRotationAfterOneDayAndOneYear
+ 87/177 Test  #87: Astronomy.CalendarAndInertialRotationAfterOneDayAndOneYear ...................   Passed    0.02 sec
+        Start  88: Astronomy.EquinoxNoonAndNightHorizonOcclusion
+ 88/177 Test  #88: Astronomy.EquinoxNoonAndNightHorizonOcclusion ................................   Passed    0.02 sec
+        Start  89: Astronomy.SolsticesLatitudeAndHemispheres
+ 89/177 Test  #89: Astronomy.SolsticesLatitudeAndHemispheres ....................................   Passed    0.02 sec
+        Start  90: Astronomy.PolarDayNightAndDegenerateHorizon
+ 90/177 Test  #90: Astronomy.PolarDayNightAndDegenerateHorizon ..................................   Passed    0.02 sec
+        Start  91: Astronomy.AspectAzimuthAndSlope
+ 91/177 Test  #91: Astronomy.AspectAzimuthAndSlope ..............................................   Passed    0.02 sec
+        Start  92: Radiation.PartitionAndGreyBodyFlux
+ 92/177 Test  #92: Radiation.PartitionAndGreyBodyFlux ...........................................   Passed    0.02 sec
+        Start  93: Radiation.ExtremeLowCapacityCannotCrossThermalEquilibrium
+ 93/177 Test  #93: Radiation.ExtremeLowCapacityCannotCrossThermalEquilibrium ....................   Passed    0.02 sec
+        Start  94: Radiation.DailyComparisonWaterAndSandMassAndAlbedo
+ 94/177 Test  #94: Radiation.DailyComparisonWaterAndSandMassAndAlbedo ...........................   Passed    0.02 sec
+        Start  95: Radiation.PartialActivationOneFacePerCellAndNoRetrospectiveHeating
+ 95/177 Test  #95: Radiation.PartialActivationOneFacePerCellAndNoRetrospectiveHeating ...........   Passed    0.02 sec
+        Start  96: Radiation.WorldNightCoolsWithoutIncidentOrLaboratoryHeating
+ 96/177 Test  #96: Radiation.WorldNightCoolsWithoutIncidentOrLaboratoryHeating ..................   Passed    0.02 sec
+        Start  97: Radiation.ExactClockAcrossFPSRateAndPause
+ 97/177 Test  #97: Radiation.ExactClockAcrossFPSRateAndPause ....................................   Passed    0.03 sec
+        Start  98: SolarSave.MidIntervalRestoresExactlyAndRejectsInvalidConfig
+ 98/177 Test  #98: SolarSave.MidIntervalRestoresExactlyAndRejectsInvalidConfig ..................   Passed    0.06 sec
+        Start  99: SolarSave.MigratesActualZeroEightWithChemistryActiveTerrainAndIce
+ 99/177 Test  #99: SolarSave.MigratesActualZeroEightWithChemistryActiveTerrainAndIce ............   Passed    0.03 sec
+        Start 100: ChemicalCatalog.AllAtomicNumbersWeightsAndSymbolsAreValid
+100/177 Test #100: ChemicalCatalog.AllAtomicNumbersWeightsAndSymbolsAreValid ....................   Passed    0.02 sec
+        Start 101: ChemicalCatalog.FormulaMassConversionsAndGeologicalFractions
+101/177 Test #101: ChemicalCatalog.FormulaMassConversionsAndGeologicalFractions .................   Passed    0.03 sec
+        Start 102: ChemicalReactions.RejectsElementOrChargeImbalanceAndDuplicates
+102/177 Test #102: ChemicalReactions.RejectsElementOrChargeImbalanceAndDuplicates ...............   Passed    0.03 sec
+        Start 103: ChemicalReactions.StoichiometricAndExcessHydrogenWithThermalBuffer
+103/177 Test #103: ChemicalReactions.StoichiometricAndExcessHydrogenWithThermalBuffer ...........   Passed    0.02 sec
+        Start 104: ChemicalNetwork.TransfersAndInvalidOperationsAreAtomic
+104/177 Test #104: ChemicalNetwork.TransfersAndInvalidOperationsAreAtomic .......................   Passed    0.03 sec
+        Start 105: ChemicalSolutions.DilutePHAndNeutralizationConserveChargeAndElements
+105/177 Test #105: ChemicalSolutions.DilutePHAndNeutralizationConserveChargeAndElements .........   Passed    0.03 sec
+        Start 106: ChemicalSolutions.ReversibleSaltReachesReferenceSaturation
+106/177 Test #106: ChemicalSolutions.ReversibleSaltReachesReferenceSaturation ...................   Passed    0.03 sec
+        Start 107: ChemicalSolutions.EndothermicStepStopsAtEnergyBoundaryAndResumesWithHeat
+107/177 Test #107: ChemicalSolutions.EndothermicStepStopsAtEnergyBoundaryAndResumesWithHeat .....   Passed    0.03 sec
+        Start 108: ChemicalThermal.SingleWaterIdentitySpansIceLiquidAndVapor
+108/177 Test #108: ChemicalThermal.SingleWaterIdentitySpansIceLiquidAndVapor ....................   Passed    0.03 sec
+        Start 109: ChemicalThermal.EnergyExchangeWithExistingThermalExperimentIsAtomic
+109/177 Test #109: ChemicalThermal.EnergyExchangeWithExistingThermalExperimentIsAtomic ..........   Passed    0.03 sec
+        Start 110: ChemicalSave.ContinuesAnArmedRegionalReactionExactlyFromSavedTick
+110/177 Test #110: ChemicalSave.ContinuesAnArmedRegionalReactionExactlyFromSavedTick ............   Passed    0.04 sec
+        Start 111: ChemicalSave.VersionZeroSevenFixtureLoadsWithExistingWaterAndNoNewMatter
+111/177 Test #111: ChemicalSave.VersionZeroSevenFixtureLoadsWithExistingWaterAndNoNewMatter .....   Passed    0.04 sec
+        Start 112: Persistence.DependenciesMigrationsMetadataAndIndependentWorlds
+112/177 Test #112: Persistence.DependenciesMigrationsMetadataAndIndependentWorlds ...............   Passed    0.12 sec
+        Start 113: Persistence.CompleteContinuityAtTenThousandTicks
+113/177 Test #113: Persistence.CompleteContinuityAtTenThousandTicks .............................   Passed    0.24 sec
+        Start 114: Persistence.PreservesRateBacklogFractionAndCustomSystemPeriod
+114/177 Test #114: Persistence.PreservesRateBacklogFractionAndCustomSystemPeriod ................   Passed    0.05 sec
+        Start 115: Persistence.InvalidArchiveAndRecoveryFromPrimary
+115/177 Test #115: Persistence.InvalidArchiveAndRecoveryFromPrimary .............................   Passed    0.21 sec
+        Start 116: Persistence.PublicationAndTransactionsSurviveInterruptedSave
+116/177 Test #116: Persistence.PublicationAndTransactionsSurviveInterruptedSave .................   Passed    0.26 sec
+        Start 117: Persistence.AutosaveTimerAndRetentionKeepManualAndPriorRevisions
+117/177 Test #117: Persistence.AutosaveTimerAndRetentionKeepManualAndPriorRevisions .............   Passed    0.18 sec
+        Start 118: Persistence.ProcessExitBeforeAndAfterSqliteCommit
+118/177 Test #118: Persistence.ProcessExitBeforeAndAfterSqliteCommit ............................   Passed    0.18 sec
+        Start 119: ThermalUnits.ValidatesAbsoluteTemperatureAndCatalog
+119/177 Test #119: ThermalUnits.ValidatesAbsoluteTemperatureAndCatalog ..........................   Passed    0.03 sec
+        Start 120: ThermalWater.SensibleHeatAndCapacityCaseA
+120/177 Test #120: ThermalWater.SensibleHeatAndCapacityCaseA ....................................   Passed    0.03 sec
+        Start 121: ThermalWater.PartialAndCompleteMeltingAndFreezingCasesBC
+121/177 Test #121: ThermalWater.PartialAndCompleteMeltingAndFreezingCasesBC .....................   Passed    0.03 sec
+        Start 122: ThermalWater.BoilingCondensationAndCompleteCycleCaseD
+122/177 Test #122: ThermalWater.BoilingCondensationAndCompleteCycleCaseD ........................   Passed    0.03 sec
+        Start 123: HeatTransfer.IsolatedPairApproachesFiftyCelsiusCaseE
+123/177 Test #123: HeatTransfer.IsolatedPairApproachesFiftyCelsiusCaseE .........................   Passed    0.03 sec
+        Start 124: HeatTransfer.FourierSeriesResistanceAndTimeRefinement
+124/177 Test #124: HeatTransfer.FourierSeriesResistanceAndTimeRefinement ........................   Passed    0.03 sec
+        Start 125: HeatTransfer.StiffNetworkStaysBoundedWithStableEdgeOrder
+125/177 Test #125: HeatTransfer.StiffNetworkStaysBoundedWithStableEdgeOrder .....................   Passed    0.03 sec
+        Start 126: ThermalAccounting.MatterTransfersAndOpenBoundaryCaseF
+126/177 Test #126: ThermalAccounting.MatterTransfersAndOpenBoundaryCaseF ........................   Passed    0.03 sec
+        Start 127: ThermalAccounting.EnergyBoundaryPowerAndNoDoubleCountingCaseG
+127/177 Test #127: ThermalAccounting.EnergyBoundaryPowerAndNoDoubleCountingCaseG ................   Passed    0.03 sec
+        Start 128: ThermalAccounting.PhaseEnthalpyAndMechanicalResidualStaySeparate
+128/177 Test #128: ThermalAccounting.PhaseEnthalpyAndMechanicalResidualStaySeparate .............   Passed    0.03 sec
+        Start 129: ThermalScheduler.SameTicksAcrossCadencesAndSpeedWithoutGodot
+129/177 Test #129: ThermalScheduler.SameTicksAcrossCadencesAndSpeedWithoutGodot .................   Passed    0.03 sec
+        Start 130: ThermalTerrain.SparseActivationUsesAmbientAndPreservesGeologyAndHydrology
+130/177 Test #130: ThermalTerrain.SparseActivationUsesAmbientAndPreservesGeologyAndHydrology ....   Passed    0.03 sec
+        Start 131: FixedClock.ModesAndFixedDelta
+131/177 Test #131: FixedClock.ModesAndFixedDelta ................................................   Passed    0.03 sec
+        Start 132: FixedClock.OverloadPreservesBacklogAndState
+132/177 Test #132: FixedClock.OverloadPreservesBacklogAndState ..................................   Passed    0.03 sec
+        Start 133: Scheduler.FrequencyDependenciesPriorityAndStableTies
+133/177 Test #133: Scheduler.FrequencyDependenciesPriorityAndStableTies .........................   Passed    0.03 sec
+        Start 134: PhysicalMath.KnownResultsAndVectorDegeneracy
+134/177 Test #134: PhysicalMath.KnownResultsAndVectorDegeneracy .................................   Passed    0.03 sec
+        Start 135: PhysicalTerrain.InterpolatesAcrossChunksAndKeepsOriginalSurface
+135/177 Test #135: PhysicalTerrain.InterpolatesAcrossChunksAndKeepsOriginalSurface ..............   Passed    0.03 sec
+        Start 136: Mechanics.FreeFallConvergenceAndEnergyError
+136/177 Test #136: Mechanics.FreeFallConvergenceAndEnergyError ..................................   Passed    0.03 sec
+        Start 137: Mechanics.InertiaAndForcePairAndAccumulator
+137/177 Test #137: Mechanics.InertiaAndForcePairAndAccumulator ..................................   Passed    0.02 sec
+        Start 138: Mechanics.StaticAndKineticFrictionAndContactOnSlope
+138/177 Test #138: Mechanics.StaticAndKineticFrictionAndContactOnSlope ..........................   Passed    0.02 sec
+        Start 139: Mechanics.RestitutionWaterAndClosedBoundaries
+139/177 Test #139: Mechanics.RestitutionWaterAndClosedBoundaries ................................   Passed    0.02 sec
+        Start 140: Mechanics.InvalidValuesKeepStateFinite
+140/177 Test #140: Mechanics.InvalidValuesKeepStateFinite .......................................   Passed    0.02 sec
+        Start 141: Simulation.WallScaleIsAppliedOnlyOnce
+141/177 Test #141: Simulation.WallScaleIsAppliedOnlyOnce ........................................   Passed    0.03 sec
+        Start 142: Simulation.BackpressurePreservesDebtAndPause
+142/177 Test #142: Simulation.BackpressurePreservesDebtAndPause .................................   Passed    0.02 sec
+        Start 143: Simulation.SameTicksAcrossRenderCadencesAndSpeeds
+143/177 Test #143: Simulation.SameTicksAcrossRenderCadencesAndSpeeds ............................   Passed    0.03 sec
+        Start 144: Simulation.RecordsMatterAndDoesNotReuseIdentifiers
+144/177 Test #144: Simulation.RecordsMatterAndDoesNotReuseIdentifiers ...........................   Passed    0.02 sec
+        Start 145: Simulation.MonotonicDriverRunsWithoutRenderingOrPolling
+145/177 Test #145: Simulation.MonotonicDriverRunsWithoutRenderingOrPolling ......................   Passed    0.18 sec
+        Start 146: MaterialCatalog.KeepsLegacyIdsAndRegistersWater
+146/177 Test #146: MaterialCatalog.KeepsLegacyIdsAndRegistersWater ..............................   Passed    0.03 sec
+        Start 147: MaterialCatalog.DistinguishesMissingInapplicableAndApproximateValues
+147/177 Test #147: MaterialCatalog.DistinguishesMissingInapplicableAndApproximateValues .........   Passed    0.02 sec
+        Start 148: MaterialCatalog.RejectsInvalidPorosityMissingScalesAndConflictingDensities
+148/177 Test #148: MaterialCatalog.RejectsInvalidPorosityMissingScalesAndConflictingDensities ...   Passed    0.02 sec
+        Start 149: MatterMath.AreaConversionsAndCaseA
+149/177 Test #149: MatterMath.AreaConversionsAndCaseA ...........................................   Passed    0.02 sec
+        Start 150: MatterMath.CaseBAndBulkDensityAreEquivalent
+150/177 Test #150: MatterMath.CaseBAndBulkDensityAreEquivalent ..................................   Passed    0.02 sec
+        Start 151: MatterMath.CaseCAndCatalogWaterInventory
+151/177 Test #151: MatterMath.CaseCAndCatalogWaterInventory .....................................   Passed    0.03 sec
+        Start 152: MatterMath.RejectsNonFiniteNegativeAndOverflowingQuantities
+152/177 Test #152: MatterMath.RejectsNonFiniteNegativeAndOverflowingQuantities ..................   Passed    0.02 sec
+        Start 153: Strata.CaseDAndAContinuousColumnKeepAltitudeSeparate
+153/177 Test #153: Strata.CaseDAndAContinuousColumnKeepAltitudeSeparate .........................   Passed    0.02 sec
+        Start 154: Strata.WorldInventoryMatchesIndividualColumnsAndWaterIsSeparate
+154/177 Test #154: Strata.WorldInventoryMatchesIndividualColumnsAndWaterIsSeparate ..............   Passed    0.03 sec
+        Start 155: Strata.SeedAndCellThicknessAreStableAcrossChunkOrdersAndRegeneration
+155/177 Test #155: Strata.SeedAndCellThicknessAreStableAcrossChunkOrdersAndRegeneration .........   Passed    0.04 sec
+        Start 156: Strata.PreservesVersionTwoGeographyForBaselineSeeds
+156/177 Test #156: Strata.PreservesVersionTwoGeographyForBaselineSeeds ..........................   Passed    0.04 sec
+        Start 157: Configuration.DefaultWorldExtent
+157/177 Test #157: Configuration.DefaultWorldExtent .............................................   Passed    0.03 sec
+        Start 158: Configuration.RejectsInvalidDimensionsScaleAndStorage
+158/177 Test #158: Configuration.RejectsInvalidDimensionsScaleAndStorage ........................   Passed    0.02 sec
+        Start 159: Configuration.RejectsInvalidNoiseParameters
+159/177 Test #159: Configuration.RejectsInvalidNoiseParameters ..................................   Passed    0.02 sec
+        Start 160: Configuration.FiniteWorldRefusesExpansion
+160/177 Test #160: Configuration.FiniteWorldRefusesExpansion ....................................   Passed    0.02 sec
+        Start 161: Spatial.ConvertsContinuousMetresAndCells
+161/177 Test #161: Spatial.ConvertsContinuousMetresAndCells .....................................   Passed    0.02 sec
+        Start 162: Spatial.ChunkIdentityAndPartialChunkPacking
+162/177 Test #162: Spatial.ChunkIdentityAndPartialChunkPacking ..................................   Passed    0.02 sec
+        Start 163: Spatial.HandlesExclusiveWorldAndChunkBoundaries
+163/177 Test #163: Spatial.HandlesExclusiveWorldAndChunkBoundaries ..............................   Passed    0.02 sec
+        Start 164: World.InvalidQueriesAreEmpty
+164/177 Test #164: World.InvalidQueriesAreEmpty .................................................   Passed    0.02 sec
+        Start 165: World.SafelyRegeneratesAndReleasesStorage
+165/177 Test #165: World.SafelyRegeneratesAndReleasesStorage ....................................   Passed    0.05 sec
+        Start 166: Seed.UsesTheEntireUnsigned64BitRange
+166/177 Test #166: Seed.UsesTheEntireUnsigned64BitRange .........................................   Passed    0.02 sec
+        Start 167: Seed.StableIndependentStreams
+167/177 Test #167: Seed.StableIndependentStreams ................................................   Passed    0.02 sec
+        Start 168: Terrain.SameSeedAndConfigurationGiveIdenticalCells
+168/177 Test #168: Terrain.SameSeedAndConfigurationGiveIdenticalCells ...........................   Passed    0.03 sec
+        Start 169: Terrain.DifferentHighSeedBitsChangeTerrain
+169/177 Test #169: Terrain.DifferentHighSeedBitsChangeTerrain ...................................   Passed    0.02 sec
+        Start 170: Terrain.ChunkGenerationOrderIsIndependent
+170/177 Test #170: Terrain.ChunkGenerationOrderIsIndependent ....................................   Passed    0.03 sec
+        Start 171: Terrain.DirectAndStoredGenerationAgreeAcrossChunkEdges
+171/177 Test #171: Terrain.DirectAndStoredGenerationAgreeAcrossChunkEdges .......................   Passed    0.03 sec
+        Start 172: Terrain.HeightsStayInsideConfiguredLimits
+172/177 Test #172: Terrain.HeightsStayInsideConfiguredLimits ....................................   Passed    0.02 sec
+        Start 173: Geography.CalculatesSlopeOnInclinedPlaneAndAtEdges
+173/177 Test #173: Geography.CalculatesSlopeOnInclinedPlaneAndAtEdges ...........................   Passed    0.02 sec
+        Start 174: Geography.CoordinatesAndAllSurfaceLayersAreIndependentOfChunkTiling
+174/177 Test #174: Geography.CoordinatesAndAllSurfaceLayersAreIndependentOfChunkTiling ..........   Passed    0.03 sec
+        Start 175: Geography.TwentySeedsKeepAllLayersValidAndProduceDifferentWorlds
+175/177 Test #175: Geography.TwentySeedsKeepAllLayersValidAndProduceDifferentWorlds .............   Passed    0.11 sec
+        Start 176: Hydrology.OceanFollowsBordersAndBasinRequiresSupply
+176/177 Test #176: Hydrology.OceanFollowsBordersAndBasinRequiresSupply ..........................   Passed    0.02 sec
+        Start 177: Hydrology.RoutesReachOutletsWithoutCyclesAndDryRoutesStayDry
+177/177 Test #177: Hydrology.RoutesReachOutletsWithoutCyclesAndDryRoutesStayDry .................   Passed    0.02 sec
+
+100% tests passed, 0 tests failed out of 177
+
+Total Test time (real) =  11.00 sec
+air_smoke.gd · XY_SMOKE PASS
+bio_smoke.gd · XY_BIO PASS
+biomes_smoke.gd · XY_SMOKE PASS
+cell_smoke.gd · XY_CELL PASS
+chemistry_smoke.gd · XY_SMOKE PASS
+climate_smoke.gd · XY_SMOKE PASS
+creation_smoke.gd · XY_SMOKE PASS
+cycles_smoke.gd · XY_SMOKE PASS
+dock_smoke.gd · XY_SMOKE PASS
+godot_smoke.gd · XY_SMOKE PASS
+habitat_smoke.gd · XY_SMOKE PASS
+persistence_smoke.gd · XY_SMOKE PASS
+physics_smoke.gd · XY_SMOKE PASS
+shore_smoke.gd · XY_SMOKE PASS
+soil_smoke.gd · XY_SMOKE PASS
+solar_smoke.gd · XY_SMOKE PASS
+thermal_smoke.gd · XY_SMOKE PASS
+turbo_smoke.gd · XY_SMOKE PASS
+water_smoke.gd · XY_SMOKE PASS
+cell_smoke.gd · gráfico · XY_CELL PASS
+Godot headless · erro de leitura do armazenamento de certificados do Windows.
