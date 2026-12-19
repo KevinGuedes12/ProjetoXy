@@ -1,9 +1,0 @@
-seed=425729344589 side=4096 depth=20
-full=0 ms=7623.2023 edges=5838259 marine=716280 total=21822420 exchange=1461.3676 soil=1312.2372 flow=4003.6358 hydro=6861.0092
-regions=16384 ph_unknown=6536 dry=6536 physical=9452 strict=0 together=0 shortages=0,0,0,16384,16384,16384,16358,16158,16370,16384, basins=132426 full_set=0 ph_status=64535,43523,24368,0,
-seed=1739 side=4096 depth=20
-full=0 ms=5793.3544 edges=4462231 marine=2115240 total=13332540 exchange=1020.0721 soil=938.9491 flow=2870.5136 hydro=4879.8955
-regions=16384 ph_unknown=4007 dry=4007 physical=12144 strict=0 together=0 shortages=0,0,0,16384,16384,16384,16357,16216,16368,16384, basins=82507 full_set=0 ph_status=39042,22612,20852,1,
-seed=832173 side=4096 depth=20
-full=0 ms=5591.5445 edges=4214108 marine=1917240 total=13772580 exchange=1089.6576 soil=874.5516 flow=2720.5432 hydro=4736.8048
-regions=16384 ph_unknown=5384 dry=5384 physical=10789 strict=0 together=0 shortages=0,0,0,16384,16384,16384,16366,16184,16360,16384, basins=85219 full_set=0 ph_status=42214,25323,17682,0,

@@ -1,4 +1,0 @@
-name,repetition_index,iterations,real_time,cpu_time,time_unit,air_ms,climate_ms,soil_ms,thermal_ms,water_ms
-Integrated,0,6,96.41514999990856,91.14583333333333,ms,1.2051,6.5488,5.8315,0.4952,78.7282
-Integrated,1,6,95.95566666636539,93.75,ms,1.2839,6.4454,7.0235,0.54,87.99
-Integrated,2,6,171.91319999983534,169.27083333333334,ms,2.2926,14.5661,21.2852,1.5114,153.3958
